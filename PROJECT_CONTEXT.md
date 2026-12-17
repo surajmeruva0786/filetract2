@@ -107,14 +107,7 @@ I am developing three portfolio projects:
 
 FileTract is my second-priority flagship project.
 
-Initial development allocation:
-
-- Approximately four days.
-- Three to five hours per day.
-- Approximately 12–20 hours of active development.
-- Training may run separately where practical.
-
-This is an initial development sprint. I intend to continue maintaining and improving the product afterward.
+The v0.1 sprint runs from 17 through 26 December 2026 (IST), counting 17 December as Day 1. Budget four active hours per day, or 40 hours total. Unattended training can run separately. Section 26 defines the daily deadlines and scope for this sprint. I intend to continue maintaining and improving the product afterward.
 
 ### Financial constraints
 
@@ -1636,106 +1629,56 @@ Do not attempt all of these features during the initial sprint.
 
 ---
 
-## 26. Initial four-day development roadmap
+## 26. Ten-day deadline plan for FileTract v0.1
 
-Plan approximately four hours of active development per day.
+**Deadline** · Saturday, 26 December 2026, 9:00 p.m. IST. Each daily deliverable is due by 9:00 p.m. IST. Dates assume Day 1 is 17 December. The estimate assumes one developer and four active hours per day, with training allowed to run between work sessions. This section defines the sprint scope and puts the broader vision on a release schedule.
 
-Actual training duration is unknown until hardware and pipeline performance are measured.
+### What ships on Day 10
 
-### Day 1 — Existing code audit, dataset and baseline
+- A local CPU-capable research MVP for degraded printed English invoice-style pages. A user can upload PNG or JPEG through FastAPI's interactive API docs and export JSON. Support scanned PDF as a stretch goal.
+- One Tesseract English adapter, one fixed OpenCV baseline, and one custom-trained PyTorch U-Net with a saved, versioned checkpoint. One shared processing pipeline supports direct OCR, classical preprocessing, always-restore, and adaptive restoration.
+- Adaptive mode routes low-confidence pages to neural restoration and re-OCR. JSON includes the selected text, page and word boxes in source coordinates, original and restored OCR candidates where available, the route and review flags, elapsed time, and model and OCR versions. Derived images preserve the source dimensions and stay separate from the original.
+- One reproducible held-out benchmark with CER, WER, latency, restoration rate, and documented cases where restoration worsens OCR. A measured negative result satisfies the research deliverable. Random weights or a classical fallback alone leave the neural milestone incomplete.
+- A locally runnable release with setup, training, and benchmark instructions, essential tests, and a demo using synthetic samples. Public distribution is conditional on disclosure and licensing approval.
 
-Tasks:
+### Daily schedule
 
-- Inspect the current FileTract repository.
-- Review patent-related disclosure boundaries.
-- Confirm hardware capabilities.
-- Select initial document categories.
-- Establish the OCR baseline.
-- Implement synthetic document generation.
-- Implement degradation transformations.
-- Establish dataset partitions.
-- Implement a lightweight U-Net.
-- Run a small training smoke test.
+| Day and date (IST) | Four-hour work plan | Required result by 9:00 p.m. |
+| --- | --- | --- |
+| **1 · Thu 17 Dec** | Spend 1 hour auditing the checkout and any available original FileTract code, 1 hour on hardware and dependency checks, and 2 hours on the local environment and direct OCR. Verify Tesseract, PyTorch CPU, the Windows GPU model and CUDA availability if accessible, and licenses for dependencies and sample assets. Record open publication questions. | One sample PNG returns English text, word boxes, confidence, and timing. Record versions, run command, hardware, and reusable components. The current checkout contains project context only. If the original prototype is unavailable, record that and proceed with the baseline. |
+| **2 · Fri 18 Dec** | Spend 2.5 hours on seeded synthetic invoice rendering and degradations, and 1.5 hours on manifests, ground truth and split checks. Start with blur, noise, JPEG artifacts, and uneven illumination. | A reproducible smoke dataset of 100–500 aligned patches and split manifests with disjoint layout families and source documents. Manually inspect sample pairs and transcriptions. |
+| **3 · Sat 19 Dec** | Spend 2 hours on the OCR benchmark and fixed OpenCV baseline, and 2 hours on the U-Net and a short training run. Record CPU throughput and GPU throughput if available. | Direct and classical validation scores, a model that can overfit a tiny batch, and a checkpoint that saves and reloads. Record measured time per step and schedule the full run within the available compute window. |
+| **4 · Sun 20 Dec** | Spend 1 hour starting the measured training run, 2 hours implementing overlap-and-blend tiled inference, and 1 hour checking full-page dimensions, output range and CPU reload. | A training run with saved checkpoints and logs, and tiled inference that restores a page at its original size from an actual smoke-test checkpoint. |
+| **5 · Mon 21 Dec** | Spend 2 hours evaluating saved checkpoints on validation pages, 1 hour inspecting character damage and runtime, and 1 hour selecting a checkpoint and recording its configuration. Time-box any retry to one smaller run if required. | A selected trained checkpoint that reloads on CPU, logged validation CER/WER, a few paired examples, and a documented model-selection decision. |
+| **6 · Tue 22 Dec** | Spend 2 hours integrating the four modes, 1 hour tuning the routing rule on validation pages, and 1 hour testing both routes and disagreement handling. | One command can run all four modes on a sample. Freeze the checkpoint, preprocessing settings, threshold, candidate selection and evaluation configuration before opening the test set. |
+| **7 · Wed 23 Dec** | Spend 2 hours exposing `GET /health` and multipart `POST /api/v1/process`, and 2 hours implementing limits, errors and integration tests. | A local upload returns the documented JSON schema. Valid PNG/JPEG, corrupt and unsupported input, configured size limits, and adaptive bypass and restoration paths have been exercised. |
+| **8 · Thu 24 Dec** | Spend 2 hours running the frozen pipelines on held-out pages and 2 hours producing a benchmark table and inspecting failures. | Saved per-page results, aggregate CER/WER, median and P95 latency, restoration rate, run metadata, and examples of OCR improvement or regression where observed. |
+| **9 · Fri 25 Dec** | Spend 2 hours on a fresh-environment rehearsal, 1 hour fixing release blockers, and 1 hour documenting setup, model, data and benchmark limitations. | A release candidate that installs from the README, passes the required tests, runs the benchmark, and processes a demo image. If a result-affecting bug is fixed, rerun every affected benchmark arm and record the change. |
+| **10 · Sat 26 Dec** | Reserve the first 2 hours for remaining P0 blockers, then spend 1 hour repeating the smoke checks and 1 hour assembling the demo and release package. | A runnable v0.1 release candidate with checkpoint and checksum, demo input and JSON output, test results, benchmark artifacts, and documented limitations. Keep the package local or private until publication is cleared. |
 
-Deliverables:
+### Dataset, model and evaluation decisions
 
-- Documented architecture decisions.
-- Working baseline OCR pipeline.
-- Synthetic dataset generator.
-- Reproducible dataset split.
-- Validated model architecture.
-- Initial training configuration.
+- Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
+- Start with a grayscale U-Net, 128 × 128 patches, widths 16/32/64/128, batch size 2, L1 loss, and roughly 2,000 training patches. Treat those as starting values. Verify the actual memory and timing on Day 3. Keep CPU inference as a release requirement. Save a checkpoint each epoch with configuration and loss logs.
+- Use Tesseract on the input image as the direct baseline. Pick one documented OpenCV preprocessing preset on validation data. Freeze the exact OCR settings across all four benchmark modes. Compute CER and WER from total edit counts and reference lengths using the same case-preserving normalization and collapsed whitespace. Record OCR failures and keep failed pages in the evaluation accounting.
+- Route pages using mean valid word confidence from direct OCR, with empty OCR eligible for restoration. Use the same engine for re-OCR. Retain both candidates and flag meaningful disagreements for review. Use a documented minimum confidence gain with a text-length guard for replacing a nonempty direct result, and flag a nonempty result rescued from an empty direct pass for review. Tune choices on validation data. OCR confidence is an engine score. Review flags communicate uncertainty.
+- Compare all four modes on the same held-out pages. Measure end-to-end processing latency on the same CPU with the model already loaded. Record per-page CER/WER and how often neural restoration runs. Report any separately obtained, permitted real-scan results as a separate cohort. Synthetic results support claims about the synthetic test conditions.
 
-### Day 2 — Neural restoration training
+### Gates and scope cuts
 
-Tasks:
+- **End of Day 3** · If Windows CUDA is unavailable, memory is insufficient, or measured training time exceeds the compute window, switch to a CPU run or use the compatible GPU with smaller widths (8/16/32/64) and fewer training patches. Keep the same validation and test splits.
+- **End of Day 5** · Protect the best usable trained checkpoint and move to integration. If no checkpoint works, prioritize a bounded smaller run with real training and carry on with API and benchmark work in parallel. Record the neural milestone as incomplete if recovery fails.
+- **End of Day 7** · Keep the interactive FastAPI docs as the demo surface. Use explicit upload byte and decoded-image pixel limits, validate decoded format, clean up any temporary files, and keep document text out of logs.
+- **End of Day 8** · If the benchmark is incomplete, spend the Day 9 and Day 10 buffer on the missing runs and P0 issues. Once results exist, keep feature changes frozen and record the final configuration with the report.
+- Add-ons are eligible after P0 passes. In sprint order, consider a small set of permitted real scans with transcriptions, a side-by-side demo, and deterministic extraction of invoice number, date and total with evidence. PDF support, a second OCR engine, deployment and a full frontend can follow in later iterations. Public release remains subject to Section 5.
 
-- Generate the initial training dataset.
-- Train the restoration model.
-- Monitor training and validation loss.
-- Inspect qualitative outputs.
-- Save model checkpoints.
-- Test full-page or tiled inference.
-- Evaluate initial downstream OCR accuracy.
-- Adjust model configuration only when justified.
+### Day 10 acceptance checklist
 
-Deliverables:
-
-- Trained model checkpoint.
-- Training logs.
-- Restoration inference pipeline.
-- Initial before-and-after examples.
-- Initial OCR evaluation.
-
-### Day 3 — Adaptive document intelligence pipeline
-
-Tasks:
-
-- Integrate initial OCR.
-- Implement confidence threshold logic.
-- Integrate selective restoration.
-- Implement adaptive re-OCR.
-- Implement candidate selection.
-- Add output validation.
-- Implement document-processing API or interface.
-- Add integration tests.
-
-Deliverables:
-
-- End-to-end adaptive document processing.
-- Functional OCR and restoration integration.
-- Configurable processing modes.
-- Tested API or local interface.
-
-### Day 4 — Evaluation and release
-
-Tasks:
-
-- Complete held-out evaluation.
-- Compare direct, classical, universal neural and adaptive pipelines.
-- Measure CER, WER and processing time.
-- Inspect failure cases.
-- Generate benchmark visualizations.
-- Complete model and dataset documentation.
-- Improve the document-processing interface.
-- Prepare a demo.
-- Approach initial pilot users where appropriate.
-- Release only components approved for public disclosure.
-
-Deliverables:
-
-- FileTract v0.1 research-backed MVP.
-- Trained model checkpoint.
-- Reproducible benchmark report.
-- Working document-processing demonstration.
-- Documented limitations.
-- Pilot user plan.
-
-### Sprint rule
-
-If training or evaluation takes longer than expected, postpone the frontend and secondary OCR engine.
-
-The trained model, integrated pipeline and meaningful benchmark are more important than a polished interface.
+- [ ] A clean environment can follow the README to install, load the actual trained checkpoint on CPU, and submit a demo image.
+- [ ] All four modes return expected outputs. Adaptive mode demonstrates a bypass case and a re-OCR case. Disagreement and empty-result behavior are visible in output.
+- [ ] Essential tests cover split integrity, metric calculations, CPU checkpoint loading, tile shape, routing, and API success and input rejection.
+- [ ] The held-out manifest, configuration, raw output and benchmark report make the reported numbers reproducible. The report states where restoration hurts OCR and identifies remaining evidence gaps.
+- [ ] The release package includes example input and output, model and data notes, and setup and benchmark commands. Any missed P0 gate is explicitly recorded in the release status.
 
 ---
 
@@ -2157,6 +2100,8 @@ I want you to:
 16. Create a realistic implementation sequence.
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
+
+Section 26 contains the ten-day plan for approval. The Day 1 audit and smoke test establish the hardware, dependency, and prototype details that are still unverified.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 
