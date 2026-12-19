@@ -1,0 +1,65 @@
+# FileTract 2.0
+
+FileTract is a local document restoration and OCR research project. Day 1
+establishes direct English OCR on PNG and JPEG files. See
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the sprint and research plan.
+
+## Day 1 setup on Windows
+
+Run these commands from the repository root with 64-bit Python 3.11 and PowerShell.
+The tested Windows wheel for `tesserocr` loads Tesseract in-process.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-ocr.txt
+.venv\Scripts\python.exe -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
+New-Item -ItemType Directory -Force .tessdata
+Invoke-WebRequest https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata -OutFile .tessdata/eng.traineddata
+Get-FileHash .tessdata/eng.traineddata
+```
+
+The tested model's SHA-256 was
+`7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2`.
+For CPU-only setups, use `https://download.pytorch.org/whl/cpu` for the PyTorch
+index and omit `--require-cuda` below. The standalone OCR command needs only
+the OCR requirements and the English model.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.day1_smoke --require-cuda
+.venv\Scripts\python.exe -m filetract.ocr artifacts/day1/invoice.png
+```
+
+The smoke test generates a fictional invoice and saves the image and OCR JSON
+under `artifacts/day1/`. The JSON includes the full OCR text, word boxes as
+`[left, top, right, bottom]` in source pixels, Tesseract confidence on its
+0–100 scale, and elapsed time from file decoding through OCR and word
+extraction, including engine initialization. An empty result returns a null
+mean confidence. Confidence scores are uncalibrated.
+
+## Verification and repository audit
+
+- Windows ran Python 3.11.9 on an Intel Xeon W-2133 and an NVIDIA Quadro P1000
+  with 4 GiB VRAM, compute capability 6.1, and driver 581.80.
+- PyTorch 2.7.1+cu118 passed a known-output convolution and gradient check on
+  CPU and CUDA. The full U-Net memory and throughput measurements are due on Day 3.
+- Tesseract 5.5.4 through tesserocr 2.13.0 matched the synthetic invoice's
+  transcript with 15 valid word boxes, mean confidence 95.38, and 408.7 ms in
+  one smoke run. A blank JPEG also returned empty text and words. The smoke
+  timing covers one local run on a clean fixture.
+- The checkout began with the project context and Git metadata. The original
+  FileTract prototype was unavailable for reuse or comparison.
+
+## Dependencies and release questions
+
+| Component | License or sample provenance |
+| --- | --- |
+| Tesseract and English model | Apache 2.0. [Engine](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE) · [Model](https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE) |
+| tesserocr | MIT. [License](https://github.com/sirfz/tesserocr/blob/master/LICENSE) |
+| Pillow | MIT-CMU per installed package metadata. [Project license](https://github.com/python-pillow/Pillow/blob/main/LICENSE) |
+| PyTorch | BSD-3-Clause with third-party notices. [License](https://github.com/pytorch/pytorch/blob/v2.7.1/LICENSE) |
+| NumPy (installed for later work) | BSD-3-Clause upstream. [License](https://numpy.org/doc/stable/license.html) |
+| Smoke-test sample | Fictional invoice generated in code with Pillow's bundled Aileron font. [Font terms](https://dotcolon.net/fonts/aileron/) |
+
+Before public release, confirm which prototype and adaptive OCR details can be
+disclosed under the pending patent application, choose the project's license,
+and review the notices and terms for any bundled binaries, assets, or models.
