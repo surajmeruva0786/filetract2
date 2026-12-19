@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Existing research prototype and patent application; upgrading into a reliable, experimentally validated product.
+**Current status:** The v0.1 checkout has a working direct OCR baseline and a passing Day 1 smoke test. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -72,11 +72,11 @@ I am willing to find genuine users, work with businesses, collect feedback and i
 ### Secondary training machine
 
 - Windows PC.
-- GPU: Exact model currently unknown.
-- GPU VRAM: 4 GB.
+- GPU: NVIDIA Quadro P1000, compute capability 6.1, driver 581.80.
+- GPU VRAM: 4 GiB.
 - System RAM: 16 GB.
-- CPU: Exact model currently unknown.
-- CUDA compatibility has not yet been confirmed.
+- CPU: Intel Xeon W-2133.
+- PyTorch 2.7.1+cu118 passed a convolution and gradient check on CPU and CUDA. Full U-Net training memory and throughput are still to be measured on Day 3.
 
 The Windows PC will be used primarily for:
 
@@ -1656,6 +1656,14 @@ Do not attempt all of these features during the initial sprint.
 | **9 · Fri 25 Dec** | Spend 2 hours on a fresh-environment rehearsal, 1 hour fixing release blockers, and 1 hour documenting setup, model, data and benchmark limitations. | A release candidate that installs from the README, passes the required tests, runs the benchmark, and processes a demo image. If a result-affecting bug is fixed, rerun every affected benchmark arm and record the change. |
 | **10 · Sat 26 Dec** | Reserve the first 2 hours for remaining P0 blockers, then spend 1 hour repeating the smoke checks and 1 hour assembling the demo and release package. | A runnable v0.1 release candidate with checkpoint and checksum, demo input and JSON output, test results, benchmark artifacts, and documented limitations. Keep the package local or private until publication is cleared. |
 
+### Day 1 implementation record
+
+- **Repository audit.** The v0.1 checkout originally contained the project context and Git metadata. The original FileTract prototype was unavailable, so the direct OCR baseline was implemented in this checkout. The prototype's architecture, reuse potential, and performance remain unverified.
+- **Direct OCR.** [filetract/ocr.py](filetract/ocr.py) runs Tesseract 5.5.4 in-process through tesserocr 2.13.0 with `eng` from `tessdata_fast`, the LSTM engine, and automatic page segmentation. It accepts one PNG or JPEG and returns English text, word boxes in source pixels, confidence scores, image dimensions, engine version, and elapsed time. A blank JPEG returned empty text and no words, with a null mean confidence.
+- **Smoke result.** [scripts/day1_smoke.py](scripts/day1_smoke.py) generated a 960 × 440 fictional invoice. OCR matched the reference transcript and produced 15 valid word boxes, with mean engine confidence of 95.38 out of 100. One local run took 408.7 ms, including engine initialization and image decoding. This result checks the pipeline on a clean fixture.
+- **Reproduction and release.** The [README](README.md#day-1-setup-on-windows) records the Windows setup, commands, model checksum, and dependency and font license sources. The smoke script writes its PNG and OCR JSON under `artifacts/day1/`. Publication questions remain open for patent-related disclosure, project licensing, and notices for any bundled assets.
+- **Handoff.** Day 2 starts with seeded invoice rendering and aligned degradations. Assign layout families and source documents to splits before creating variants or extracting patches. Day 3 measures U-Net training memory and step time and runs the direct and classical OCR validation baselines.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2101,7 +2109,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan for approval. The Day 1 audit and smoke test establish the hardware, dependency, and prototype details that are still unverified.
+Section 26 contains the ten-day plan and the completed Day 1 implementation record. The next implementation milestone is the Day 2 synthetic dataset. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

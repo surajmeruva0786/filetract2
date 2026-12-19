@@ -1,8 +1,9 @@
 # FileTract 2.0
 
-FileTract is a local document restoration and OCR research project. Day 1
-establishes direct English OCR on PNG and JPEG files. See
-[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the sprint and research plan.
+FileTract is a local document restoration and OCR research project. Day 1 is
+complete with direct English OCR on PNG and JPEG files. See the
+[Day 1 implementation record](PROJECT_CONTEXT.md#day-1-implementation-record)
+for the sprint handoff and the remaining checks.
 
 ## Day 1 setup on Windows
 
@@ -48,6 +49,10 @@ mean confidence. Confidence scores are uncalibrated.
   timing covers one local run on a clean fixture.
 - The checkout began with the project context and Git metadata. The original
   FileTract prototype was unavailable for reuse or comparison.
+
+Day 2 starts with seeded synthetic invoice pages, aligned degradation pairs,
+text ground truth, and split manifests that keep layout families and source
+documents disjoint across training, validation, and test.
 
 ## Dependencies and release questions
 
