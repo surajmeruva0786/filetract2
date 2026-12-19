@@ -41,6 +41,16 @@ uses paths relative to that directory. Use the same Python and package versions
 and platform for byte-for-byte comparison. JPEG implementation and font
 rasterization can vary by platform.
 
+## Day 2 verification
+
+- A second full run with seed `1729` on Windows reproduced all 985 files byte
+  for byte.
+- The full manifests shared no layout families or source IDs across splits.
+  All 320 patch pairs matched their parent page crops pixel for pixel.
+- All three automated tests passed. Two training invoice pairs were visually
+  checked against their reference transcripts. The local comparison is saved
+  at `artifacts/day2-training-preview.png`.
+
 ## Files and intended use
 
 - `dataset.json` records the dataset configuration, split counts, and manifest names.

@@ -52,13 +52,18 @@ mean confidence. Confidence scores are uncalibrated.
 
 ## Day 2 synthetic dataset
 
-The default run produces 320 paired training patches and 30 full pages each
-for validation and test. Each split uses a disjoint set of layout families.
-See the [dataset card](DATASET_CARD.md) for setup, manifest fields, and limitations.
+Day 2 is complete. The default run produces 320 paired training patches and
+30 full pages each for validation and test, using disjoint layout families
+and source invoices. The full dataset reproduced byte for byte on the tested
+Windows environment. See the [dataset card](DATASET_CARD.md) for verification,
+manifest fields, and limitations.
 
 ```powershell
 .venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
 ```
+
+For Day 3, use `artifacts/day2/train_patches.jsonl` for the U-Net smoke run
+and `artifacts/day2/validation_pages.jsonl` for the OCR baselines.
 
 ## Dependencies and release questions
 

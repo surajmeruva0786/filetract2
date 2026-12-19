@@ -1668,8 +1668,8 @@ Do not attempt all of these features during the initial sprint.
 
 - [ml/synthetic.py](ml/synthetic.py) assigns 12 layout families 8/2/2 to train, validation, and test before rendering fictional invoices. It records ground truth in reading order, text span boxes, field values, and degradation parameters and seeds.
 - Seed 1729 generated 40 training source pages with two variants each and 320 aligned 128 × 128 training patches. Validation and test each contain 30 independent source pages with one variant per page.
-- All 320 patches matched their corresponding parent image crops. Split membership checks found disjoint layout families and source IDs. Automated tests cover these invariants and byte-for-byte regeneration on a smaller fixture.
-- See [DATASET_CARD.md](DATASET_CARD.md) for commands, file formats, and limitations. Day 3 uses the validation manifest for direct and classical OCR and the training patch manifest for the U-Net smoke run.
+- All 320 patch pairs matched their corresponding parent image crops pixel for pixel. The full manifests had disjoint layout families and source IDs. All three automated tests passed, and a second full generation reproduced all 985 files byte for byte on the same Windows environment. Two training invoice pairs were visually checked against their reference transcripts.
+- The local dataset is in `artifacts/day2/`. See [DATASET_CARD.md](DATASET_CARD.md) for commands, file formats, and limitations. Day 3 uses `validation_pages.jsonl` for the direct and classical OCR baselines and `train_patches.jsonl` for the U-Net smoke run. Reserve `test_pages.jsonl` for the frozen benchmark.
 
 ### Dataset, model and evaluation decisions
 
