@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** The v0.1 checkout has a working direct OCR baseline and a passing Day 1 smoke test. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 and 2 are implemented. The v0.1 checkout has a working direct OCR baseline and a reproducible synthetic invoice smoke dataset. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1664,6 +1664,13 @@ Do not attempt all of these features during the initial sprint.
 - **Reproduction and release.** The [README](README.md#day-1-setup-on-windows) records the Windows setup, commands, model checksum, and dependency and font license sources. The smoke script writes its PNG and OCR JSON under `artifacts/day1/`. Publication questions remain open for patent-related disclosure, project licensing, and notices for any bundled assets.
 - **Handoff.** Day 2 starts with seeded invoice rendering and aligned degradations. Assign layout families and source documents to splits before creating variants or extracting patches. Day 3 measures U-Net training memory and step time and runs the direct and classical OCR validation baselines.
 
+### Day 2 implementation record
+
+- [ml/synthetic.py](ml/synthetic.py) assigns 12 layout families 8/2/2 to train, validation, and test before rendering fictional invoices. It records ground truth in reading order, text span boxes, field values, and degradation parameters and seeds.
+- Seed 1729 generated 40 training source pages with two variants each and 320 aligned 128 × 128 training patches. Validation and test each contain 30 independent source pages with one variant per page.
+- All 320 patches matched their corresponding parent image crops. Split membership checks found disjoint layout families and source IDs. Automated tests cover these invariants and byte-for-byte regeneration on a smaller fixture.
+- See [DATASET_CARD.md](DATASET_CARD.md) for commands, file formats, and limitations. Day 3 uses the validation manifest for direct and classical OCR and the training patch manifest for the U-Net smoke run.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2109,7 +2116,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 implementation record. The next implementation milestone is the Day 2 synthetic dataset. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 and Day 2 implementation records. The next implementation milestone is Day 3 OCR benchmarking and the U-Net training smoke run. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

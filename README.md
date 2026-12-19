@@ -1,9 +1,9 @@
 # FileTract 2.0
 
-FileTract is a local document restoration and OCR research project. Day 1 is
-complete with direct English OCR on PNG and JPEG files. See the
-[Day 1 implementation record](PROJECT_CONTEXT.md#day-1-implementation-record)
-for the sprint handoff and the remaining checks.
+FileTract is a local document restoration and OCR research project. The
+checkout has direct English OCR on PNG and JPEG files and a reproducible
+synthetic invoice dataset generator. See the [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
+for the sprint status.
 
 ## Day 1 setup on Windows
 
@@ -50,9 +50,15 @@ mean confidence. Confidence scores are uncalibrated.
 - The checkout began with the project context and Git metadata. The original
   FileTract prototype was unavailable for reuse or comparison.
 
-Day 2 starts with seeded synthetic invoice pages, aligned degradation pairs,
-text ground truth, and split manifests that keep layout families and source
-documents disjoint across training, validation, and test.
+## Day 2 synthetic dataset
+
+The default run produces 320 paired training patches and 30 full pages each
+for validation and test. Each split uses a disjoint set of layout families.
+See the [dataset card](DATASET_CARD.md) for setup, manifest fields, and limitations.
+
+```powershell
+.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
+```
 
 ## Dependencies and release questions
 

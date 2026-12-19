@@ -1,0 +1,60 @@
+# FileTract synthetic invoices
+
+## Day 2 smoke dataset
+
+The generator creates fictional English invoices with line-ordered text, text
+span boxes in source pixels, and exact values for invoice number, date, vendor,
+and total. It uses Pillow's bundled Aileron font and generated invoice content.
+The fixture contains no customer documents. See the [font terms](https://dotcolon.net/fonts/aileron/).
+
+| Split | Layout families | Source pages | Page pairs | Patch pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Train | 8 | 40 | 80 | 320 |
+| Validation | 2 | 30 | 30 | 0 |
+| Test | 2 | 30 | 30 | 0 |
+
+The table uses seed `1729` and the default counts. The generator assigns
+layout families and source pages before producing variants or patches. Train
+has two degraded variants per source. Validation and test each have one
+variant per source, with ten pages per degradation severity. Keep test results
+sealed until the benchmark configuration is frozen. Preserve the evaluation
+seed and per-layout evaluation count when scaling the training set.
+
+Each page is a 960 × 840 grayscale PNG. Each degraded image combines Gaussian
+blur, additive Gaussian noise, smoothly varying illumination, and JPEG
+compression. The JPEG pixels are decoded and stored as PNG. The transforms
+keep page size and coordinates fixed. Training samples 128 × 128 windows
+containing text and crops the same window from both images.
+
+## Reproduce
+
+Run from the repository root using the Day 1 Python environment.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-dataset.txt
+.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Pass a new or empty output directory to generate a second copy. The manifest
+uses paths relative to that directory. Use the same Python and package versions
+and platform for byte-for-byte comparison. JPEG implementation and font
+rasterization can vary by platform.
+
+## Files and intended use
+
+- `dataset.json` records the dataset configuration, split counts, and manifest names.
+- `<split>_pages.jsonl` has one entry per variant with clean and degraded paths,
+  source and layout IDs, the shared ground truth path, and degradation parameters
+  and seeds.
+- `train_patches.jsonl` links each crop to its parent variant, source, layout,
+  and pixel box, with a seed and paths to the paired patch images.
+- Each `ground_truth.json` contains the full reference transcript, its
+  constituent lines and spans, and invoice fields. Span and crop boxes use
+  `[left, top, right, bottom]` coordinates with exclusive right and bottom edges.
+
+The smoke dataset verifies data loading, alignment, and reproducibility and
+provides clean references for the next OCR validation run. It uses one font
+and two layout families per evaluation split. Its simulated degradation
+supports conclusions about these test conditions. Real scans, other fonts and
+languages, perspective distortions, and handwriting require separate evaluation.
