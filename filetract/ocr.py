@@ -1,6 +1,7 @@
 """Direct English OCR for a single PNG or JPEG."""
 
 import argparse
+from collections.abc import Callable
 import json
 from pathlib import Path
 from time import perf_counter
@@ -9,10 +10,15 @@ from PIL import Image
 from tesserocr import OEM, PSM, RIL, PyTessBaseAPI, iterate_level, tesseract_version
 
 
-def recognize(image_path: Path, tessdata: Path) -> dict:
+def recognize(
+    image_path: Path,
+    tessdata: Path,
+    *,
+    preprocess: Callable[[Image.Image], Image.Image] | None = None,
+) -> dict:
     start = perf_counter()
     with Image.open(image_path, formats=("PNG", "JPEG")) as source:
-        with source.convert("RGB") as image:
+        with (source.convert("RGB") if preprocess is None else preprocess(source)) as image:
             width, height = image.size
             with PyTessBaseAPI(
                 path=str(tessdata.resolve()),

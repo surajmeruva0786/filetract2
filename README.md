@@ -1,8 +1,9 @@
 # FileTract 2.0
 
 FileTract is a local document restoration and OCR research project. The
-checkout has direct English OCR on PNG and JPEG files and a reproducible
-synthetic invoice dataset generator. See the [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
+checkout has direct English OCR, a reproducible synthetic invoice dataset,
+validation OCR baselines, and a trained U-Net smoke checkpoint. See the
+[project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
 for the sprint status.
 
 ## Day 1 setup on Windows
@@ -42,7 +43,7 @@ mean confidence. Confidence scores are uncalibrated.
 - Windows ran Python 3.11.9 on an Intel Xeon W-2133 and an NVIDIA Quadro P1000
   with 4 GiB VRAM, compute capability 6.1, and driver 581.80.
 - PyTorch 2.7.1+cu118 passed a known-output convolution and gradient check on
-  CPU and CUDA. The full U-Net memory and throughput measurements are due on Day 3.
+  CPU and CUDA. Day 3 U-Net smoke measurements are in the [model card](MODEL_CARD.md).
 - Tesseract 5.5.4 through tesserocr 2.13.0 matched the synthetic invoice's
   transcript with 15 valid word boxes, mean confidence 95.38, and 408.7 ms in
   one smoke run. A blank JPEG also returned empty text and words. The smoke
@@ -62,8 +63,19 @@ manifest fields, and limitations.
 .venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
 ```
 
-For Day 3, use `artifacts/day2/train_patches.jsonl` for the U-Net smoke run
-and `artifacts/day2/validation_pages.jsonl` for the OCR baselines.
+## Day 3 validation and training smoke run
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-benchmark.txt
+.venv\Scripts\python.exe -m scripts.day3_ocr
+.venv\Scripts\python.exe -m scripts.day3_train --device cuda
+.venv\Scripts\python.exe -m scripts.day3_train --device cpu
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The [benchmark report](BENCHMARKS.md) records the direct and classical OCR
+results on all 30 validation pages. The [model card](MODEL_CARD.md) records
+the U-Net smoke results, checkpoint locations, and the Day 4 training plan.
 
 ## Dependencies and release questions
 
@@ -74,6 +86,7 @@ and `artifacts/day2/validation_pages.jsonl` for the OCR baselines.
 | Pillow | MIT-CMU per installed package metadata. [Project license](https://github.com/python-pillow/Pillow/blob/main/LICENSE) |
 | PyTorch | BSD-3-Clause with third-party notices. [License](https://github.com/pytorch/pytorch/blob/v2.7.1/LICENSE) |
 | NumPy (installed for later work) | BSD-3-Clause upstream. [License](https://numpy.org/doc/stable/license.html) |
+| OpenCV headless | Apache 2.0 upstream. The wheel lists bundled component terms. [Licensing](https://pypi.org/project/opencv-python-headless/5.1.0.95/#licensing) |
 | Smoke-test sample | Fictional invoice generated in code with Pillow's bundled Aileron font. [Font terms](https://dotcolon.net/fonts/aileron/) |
 
 Before public release, confirm which prototype and adaptive OCR details can be

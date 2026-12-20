@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 and 2 are implemented. The v0.1 checkout has a working direct OCR baseline and a reproducible synthetic invoice smoke dataset. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 3 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR validation results, and U-Net smoke checkpoints verified on CPU. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -76,7 +76,7 @@ I am willing to find genuine users, work with businesses, collect feedback and i
 - GPU VRAM: 4 GiB.
 - System RAM: 16 GB.
 - CPU: Intel Xeon W-2133.
-- PyTorch 2.7.1+cu118 passed a convolution and gradient check on CPU and CUDA. Full U-Net training memory and throughput are still to be measured on Day 3.
+- PyTorch 2.7.1+cu118 passed convolution and gradient checks on CPU and CUDA. The Day 3 U-Net smoke run reached 62.1 patches/s with a peak of 33.9 MiB allocated by PyTorch on CUDA. See [MODEL_CARD.md](MODEL_CARD.md) for measurement scope and CPU results.
 
 The Windows PC will be used primarily for:
 
@@ -1671,6 +1671,12 @@ Do not attempt all of these features during the initial sprint.
 - All 320 patch pairs matched their corresponding parent image crops pixel for pixel. The full manifests had disjoint layout families and source IDs. All three automated tests passed, and a second full generation reproduced all 985 files byte for byte on the same Windows environment. Two training invoice pairs were visually checked against their reference transcripts.
 - The local dataset is in `artifacts/day2/`. See [DATASET_CARD.md](DATASET_CARD.md) for commands, file formats, and limitations. Day 3 uses `validation_pages.jsonl` for the direct and classical OCR baselines and `train_patches.jsonl` for the U-Net smoke run. Reserve `test_pages.jsonl` for the frozen benchmark.
 
+### Day 3 implementation record
+
+- [BENCHMARKS.md](BENCHMARKS.md) records both OCR arms on all 30 validation pages. Direct OCR measured 57.87% CER and 67.55% WER. The fixed OpenCV preset measured 47.49% CER and 74.30% WER, with zero empty outputs compared with seven for direct OCR. Some classical outputs reordered table text. The test split remains reserved.
+- The 481,745-parameter U-Net reduced L1 loss on the same two training patches from 0.06254 to 0.03248 on CUDA and 0.03182 on CPU in 120 steps. Median step time was 32.2 ms on the Quadro P1000 and 57.6 ms on the four-thread CPU run. Both saved checkpoints reproduced their predictions after CPU reload. Reports and checkpoints are in `artifacts/day3/`.
+- Day 4 starts with the measured widths and batch size on CUDA, then adds overlapping tiled inference. Budget 30 minutes for the first ten-epoch training run on 2,000 patch pairs and revise the estimate after timing the first epoch. See the [model card](MODEL_CARD.md) for the configuration and timing assumptions.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2116,7 +2122,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 and Day 2 implementation records. The next implementation milestone is Day 3 OCR benchmarking and the U-Net training smoke run. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 3 implementation records. The next implementation milestone is Day 4 training and full-page tiled inference. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 
