@@ -79,3 +79,7 @@ and ground truth matched their Day 2 counterparts byte for byte.
 ```powershell
 .venv\Scripts\python.exe -m ml.synthetic --seed 1729 --patches-per-variant 25 --output artifacts/day4-dataset
 ```
+
+Day 5 used all 30 pages in the original Day 2 validation manifest to score
+the trained checkpoints. The test split remains reserved for the frozen
+benchmark. See the [checkpoint validation results](BENCHMARKS.md#day-5-checkpoint-validation).

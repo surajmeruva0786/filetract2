@@ -61,10 +61,26 @@ model weights and run metadata for inference and selection.
 - All ten checkpoint hashes matched the epoch log, and each checkpoint
   produced a finite 128 × 128 prediction after reloading on CPU.
 
-Day 5 uses validation OCR metrics and examples of character damage to choose
-a checkpoint. Training L1 measures fit to the training patches.
+Day 5 used validation OCR metrics to choose a checkpoint. Training L1
+measures fit to the training patches.
 See the [README](README.md#day-4-training-and-full-page-restoration) for
 reproduction commands.
+
+## Day 5 selected checkpoint
+
+Epoch 10 had the lowest aggregate CER (18.80%) and WER (36.79%) across all
+ten candidates on the 30 validation invoices. The selected copy is
+`artifacts/day5/selected.pt`, SHA-256
+`9b755243541a6c6a4393d6d199217e24604f190c1a47b96a357a122d3cdf5fc3`.
+Its hash matches `epoch-010.pt`, and both copies produced identical
+predictions on the CPU verification input. Day 6 can load it with
+`ml.restoration.load_checkpoint` and the same 128-pixel tiles, 32-pixel
+overlap, and batch size of four used in validation.
+
+Always restoring increased character errors on six validation invoices
+compared with direct OCR. Preserve source images and retain the direct OCR
+candidate when integrating confidence-based routing. See the
+[benchmark report](BENCHMARKS.md#day-5-checkpoint-validation) for examples.
 
 ## Full-page inference
 

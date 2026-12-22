@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 4 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR validation results, and ten trained U-Net checkpoints with full-page tiled CPU inference. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 5 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR baselines, and a selected CPU-verified restoration checkpoint. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1684,6 +1684,13 @@ Do not attempt all of these features during the initial sprint.
 - [filetract/tiling.py](filetract/tiling.py) restores full pages with 128 × 128 tiles, 32-pixel overlap, linear blending, and a crop to the source dimensions. Both the Day 3 smoke weights and Day 4 epoch-10 weights restored a 960 × 840 invoice on CPU. All nine automated tests passed. See the [model card](MODEL_CARD.md) for measurements and artifact paths.
 - **Day 5 handoff.** Evaluate Day 4 checkpoints from `artifacts/day4/training/` on the 30 validation pages, record CER/WER and CPU runtime, inspect character damage, and select and verify a checkpoint. Reserve the test split for the frozen benchmark.
 
+### Day 5 implementation record
+
+- All ten Day 4 checkpoints and both OCR baselines ran on the same 30 validation invoices with zero execution failures. Epoch 10 was selected by lowest aggregate CER, with WER and earlier epoch as tie-breakers. It achieved 18.80% CER and 36.79% WER with median/P95 CPU latency of 898/976 ms. The test split was reserved.
+- `artifacts/day5/selected.pt` matches the epoch-10 training checkpoint checksum and passed CPU reload and prediction verification. See [MODEL_CARD.md](MODEL_CARD.md) for the checksum and inference settings.
+- The selected model reduced character edits on 24 pages and increased them on six compared with direct OCR. [BENCHMARKS.md](BENCHMARKS.md) records all epoch scores, recovered text, and concrete recognition regressions.
+- **Day 6 handoff.** Integrate the selected checkpoint into the four pipeline modes. Use the validation cohort to tune restoration routing and candidate selection, then freeze the configuration before opening the test set.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2129,7 +2136,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 4 implementation records. The next implementation milestone is Day 5 validation and checkpoint selection. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 5 implementation records. The next implementation milestone is Day 6 pipeline integration and adaptive routing. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

@@ -2,7 +2,7 @@
 
 FileTract is a local document restoration and OCR research project. The
 checkout has direct English OCR, a reproducible synthetic invoice dataset,
-validation OCR baselines, and CPU tiled restoration using a trained U-Net. See the
+validation OCR baselines, and CPU tiled restoration using a selected U-Net checkpoint. See the
 [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
 for the sprint status.
 
@@ -95,6 +95,21 @@ ten-epoch run and writes a separate grayscale PNG at the source dimensions.
 ```
 
 Run the automated checks with `.venv\Scripts\python.exe -m unittest discover -s tests -v`.
+
+## Day 5 checkpoint selection
+
+Epoch 10 led all ten checkpoints on the 30 validation invoices with 18.80%
+CER and 36.79% WER. To repeat the sweep, pass a fresh `--output` directory
+and point `scripts.day5_examples --validation` to that directory.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.day5_validate
+.venv\Scripts\python.exe -m scripts.day5_examples
+```
+
+The [benchmark report](BENCHMARKS.md#day-5-checkpoint-validation) records the
+selection rule, accuracy, latency, and representative OCR changes. The runner
+writes per-page outputs and the CPU-verified `selected.pt` under `artifacts/day5/`.
 
 ## Dependencies and release questions
 
