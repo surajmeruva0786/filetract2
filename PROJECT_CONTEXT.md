@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 3 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR validation results, and U-Net smoke checkpoints verified on CPU. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 4 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR validation results, and ten trained U-Net checkpoints with full-page tiled CPU inference. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1677,6 +1677,13 @@ Do not attempt all of these features during the initial sprint.
 - The 481,745-parameter U-Net reduced L1 loss on the same two training patches from 0.06254 to 0.03248 on CUDA and 0.03182 on CPU in 120 steps. Median step time was 32.2 ms on the Quadro P1000 and 57.6 ms on the four-thread CPU run. Both saved checkpoints reproduced their predictions after CPU reload. Reports and checkpoints are in `artifacts/day3/`.
 - Day 4 starts with the measured widths and batch size on CUDA, then adds overlapping tiled inference. Budget 30 minutes for the first ten-epoch training run on 2,000 patch pairs and revise the estimate after timing the first epoch. See the [model card](MODEL_CARD.md) for the configuration and timing assumptions.
 
+### Day 4 implementation record
+
+- The Day 4 dataset expands training to 2,000 aligned patch pairs. The validation and test manifests, images, and references are identical to Day 2. See the [dataset card](DATASET_CARD.md) for the generation command.
+- [scripts/train_restoration.py](scripts/train_restoration.py) completed ten CUDA epochs and recorded ten checkpoints with loss, timing, and checksums. Training L1 fell from 0.04992 to 0.01662. Epochs took a combined 157 seconds, and all ten checkpoints reloaded and ran on CPU.
+- [filetract/tiling.py](filetract/tiling.py) restores full pages with 128 × 128 tiles, 32-pixel overlap, linear blending, and a crop to the source dimensions. Both the Day 3 smoke weights and Day 4 epoch-10 weights restored a 960 × 840 invoice on CPU. All nine automated tests passed. See the [model card](MODEL_CARD.md) for measurements and artifact paths.
+- **Day 5 handoff.** Evaluate Day 4 checkpoints from `artifacts/day4/training/` on the 30 validation pages, record CER/WER and CPU runtime, inspect character damage, and select and verify a checkpoint. Reserve the test split for the frozen benchmark.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2122,7 +2129,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 3 implementation records. The next implementation milestone is Day 4 training and full-page tiled inference. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 4 implementation records. The next implementation milestone is Day 5 validation and checkpoint selection. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

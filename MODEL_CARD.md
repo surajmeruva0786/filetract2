@@ -39,13 +39,45 @@ The commands write `smoke-cuda.pt`, `smoke-cpu.pt`, and JSON reports with
 loss traces, timings, and checkpoint checksums in `artifacts/day3/`.
 Use `ml.restoration.load_checkpoint` to load these weights on CPU.
 
-## Day 4 training plan
+## Day 4 full training run
 
-Use 2,000 training patch pairs, batch size 2, and the measured model widths.
-Generate the larger set in a separate directory with seed 1729 and
-`--patches-per-variant 25`. Preserve the validation and test pages.
-Start with 10 epochs and save a checkpoint and loss log each epoch.
-At the measured rates, 10,000 steps take about 5.4 minutes of CUDA compute
-or 9.6 minutes of CPU compute. Budget 30 minutes for the initial CUDA run,
-including data loading, checkpointing, and a first-epoch timing check.
-Adjust the run length from that first measured epoch.
+The CUDA run uses 2,000 aligned patch pairs, batch size 2, 10 epochs,
+seed 1729, FP32, and AdamW with L1 loss and a learning rate of 0.001.
+The dataset retains the Day 2 validation and test cohorts.
+The trainer preloads uint8 patches on the host and normalizes each batch on the
+training device. It shuffles patches each epoch with a seeded generator.
+
+The trainer writes `run.json`, `epochs.jsonl`, and one CPU-loadable model
+checkpoint per epoch under `artifacts/day4/training/`. The log includes the
+mean training L1, timing, and checkpoint SHA-256. These checkpoints save
+model weights and run metadata for inference and selection.
+
+- The Quadro P1000 completed all 10 epochs and 10,000 updates. Mean training L1
+  fell from 0.04992 in epoch 1 to 0.01662 in epoch 10.
+- Total epoch time was 157.0 seconds, including batch handling and GPU
+  transfers. Patch preload took another 30.9 seconds. Startup and checkpoint
+  writes are outside those figures. Peak PyTorch CUDA memory was 33.9 MiB
+  allocated and 40.0 MiB reserved.
+- All ten checkpoint hashes matched the epoch log, and each checkpoint
+  produced a finite 128 × 128 prediction after reloading on CPU.
+
+Day 5 uses validation OCR metrics and examples of character damage to choose
+a checkpoint. Training L1 measures fit to the training patches.
+See the [README](README.md#day-4-training-and-full-page-restoration) for
+reproduction commands.
+
+## Full-page inference
+
+The CPU runner uses 128 × 128 tiles with 32-pixel overlaps and a batch of
+four tiles. It pads the right and bottom edges by replicating source pixels,
+blends the predictions with normalized separable linear weights, then crops
+back to the source dimensions and clamps to the 8-bit grayscale range.
+The output preserves the source pixel coordinate system.
+
+The Day 3 CUDA smoke checkpoint and the Day 4 epoch-10 checkpoint both
+restored a 960 × 840 training invoice at its source dimensions on CPU.
+The epoch-10 output is `artifacts/day4/restored-epoch-010.png` and had a
+pixel range of 7–255. This run took 1.43 seconds on four CPU threads,
+including image decoding and excluding checkpoint load and PNG writing.
+Tests also check odd and tiny image sizes, exact grid dimensions, overlap
+blending, and range clamping.

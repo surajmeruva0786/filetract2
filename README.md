@@ -2,7 +2,7 @@
 
 FileTract is a local document restoration and OCR research project. The
 checkout has direct English OCR, a reproducible synthetic invoice dataset,
-validation OCR baselines, and a trained U-Net smoke checkpoint. See the
+validation OCR baselines, and CPU tiled restoration using a trained U-Net. See the
 [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
 for the sprint status.
 
@@ -75,7 +75,26 @@ manifest fields, and limitations.
 
 The [benchmark report](BENCHMARKS.md) records the direct and classical OCR
 results on all 30 validation pages. The [model card](MODEL_CARD.md) records
-the U-Net smoke results, checkpoint locations, and the Day 4 training plan.
+U-Net smoke results, training measurements, and checkpoint locations.
+
+## Day 4 training and full-page restoration
+
+Generate the larger training set and start the CUDA run. Use a fresh output
+directory for each dataset generation and training run.
+
+```powershell
+.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --patches-per-variant 25 --output artifacts/day4-dataset
+.venv\Scripts\python.exe -m scripts.train_restoration
+```
+
+Restore a training example on CPU. This command expects the completed
+ten-epoch run and writes a separate grayscale PNG at the source dimensions.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.restore_page artifacts/day4-dataset/train/consulting-0003/consulting-0003-v1.png --checkpoint artifacts/day4/training/epoch-010.pt --output artifacts/day4/restored-epoch-010.png
+```
+
+Run the automated checks with `.venv\Scripts\python.exe -m unittest discover -s tests -v`.
 
 ## Dependencies and release questions
 

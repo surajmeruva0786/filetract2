@@ -68,3 +68,14 @@ provides clean references for the next OCR validation run. It uses one font
 and two layout families per evaluation split. Its simulated degradation
 supports conclusions about these test conditions. Real scans, other fonts and
 languages, perspective distortions, and handwriting require separate evaluation.
+
+## Day 4 training set
+
+The larger run keeps seed `1729`, the same 40 training source invoices, and
+the same 80 degraded training variants. It samples 25 aligned patch pairs
+per variant for 2,000 pairs. The Day 4 validation and test manifests, images,
+and ground truth matched their Day 2 counterparts byte for byte.
+
+```powershell
+.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --patches-per-variant 25 --output artifacts/day4-dataset
+```
