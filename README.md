@@ -133,6 +133,52 @@ checksum when restoration ran. The default configuration is
 The [Day 6 report](BENCHMARKS.md#day-6-adaptive-routing) records the policy
 search, live validation results, and accuracy and latency trade-off.
 
+## Day 7 local API
+
+Install the API dependencies and start Uvicorn on localhost. Startup verifies
+the OCR language data and loads the Day 5 checkpoint from the Day 6 configuration.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-api.txt
+.venv\Scripts\python.exe -m uvicorn filetract.api:app --host 127.0.0.1 --port 8000
+```
+
+Open [interactive API docs](http://127.0.0.1:8000/docs) or send a multipart
+upload from a second terminal.
+
+```powershell
+curl.exe --fail-with-body http://127.0.0.1:8000/health
+curl.exe --fail-with-body -F "file=@artifacts/day2/validation/ledger-0006/ledger-0006-v1.png" -F "mode=adaptive" http://127.0.0.1:8000/api/v1/process
+```
+
+`POST /api/v1/process` accepts one `file` and an optional `mode`
+(`direct`, `classical`, `always-restore`, or `adaptive`, the default).
+The `200` JSON response includes the request's document ID, page count,
+detected format, source-coordinate word and page boxes, both candidates
+when adaptive re-OCR runs, the selected candidate, review flags, and
+model and OCR versions. `elapsed_ms` measures pipeline work after upload
+validation. The full field schema is available at `/openapi.json`.
+
+| Limit | Default |
+| --- | ---: |
+| Uploaded image bytes | 5 MiB |
+| Total multipart request bytes | 5 MiB + 64 KiB |
+| Decoded image pixels | 4,000,000 |
+
+Only decodable single-frame PNG and JPEG images are accepted. Format comes
+from file contents. Malformed multipart returns `400`, oversized input
+returns `413`, unsupported images return `415`, invalid or empty images
+and invalid form values return `422`, and processing failures return `500`.
+FastAPI's request-body limiter can return a plain-text `413`, while
+endpoint errors include a JSON code and message.
+[FastAPI request body limits](https://fastapi.tiangolo.com/advanced/request-body-limits/)
+
+Multipart upload streams are closed after each request, including when they
+spill to temporary disk storage or processing fails. The API does not persist
+documents or log their OCR text. The local responses for both adaptive routes
+are under `artifacts/day7/`. Run the suite with
+`.venv\Scripts\python.exe -m unittest discover -s tests -v`.
+
 ## Dependencies and release questions
 
 | Component | License or sample provenance |

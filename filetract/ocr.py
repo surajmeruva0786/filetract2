@@ -5,6 +5,7 @@ from collections.abc import Callable
 import json
 from pathlib import Path
 from time import perf_counter
+from typing import BinaryIO
 
 from PIL import Image
 from tesserocr import OEM, PSM, RIL, PyTessBaseAPI, iterate_level, tesseract_version
@@ -14,7 +15,7 @@ OCR_SETTINGS = {"language": "eng", "oem": "LSTM_ONLY", "psm": "AUTO"}
 
 
 def recognize(
-    image_path: Path,
+    image_path: Path | BinaryIO,
     tessdata: Path,
     *,
     preprocess: Callable[[Image.Image], Image.Image] | None = None,

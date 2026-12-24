@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from time import perf_counter
+from typing import BinaryIO, Literal, get_args
 
 import cv2
 from tesserocr import tesseract_version
@@ -17,7 +18,8 @@ from filetract.tiling import restore_page
 from ml.restoration import load_checkpoint
 
 
-MODES = ("direct", "classical", "always-restore", "adaptive")
+Mode = Literal["direct", "classical", "always-restore", "adaptive"]
+MODES = get_args(Mode)
 DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "day6.json"
 
 
@@ -57,7 +59,7 @@ class OcrPipeline:
                 raise ValueError("Restoration checkpoint does not match the configuration")
             self.model = load_checkpoint(self.checkpoint)
 
-    def process(self, image_path: Path, mode: str) -> dict:
+    def process(self, image_path: Path | BinaryIO, mode: str) -> dict:
         self.prepare(mode)
         start = perf_counter()
         candidates = {}

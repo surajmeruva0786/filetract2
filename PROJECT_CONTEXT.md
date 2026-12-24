@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 6 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, and a validated four-mode OCR pipeline. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 7 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, a validated four-mode OCR pipeline, and a local FastAPI upload API. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1698,6 +1698,13 @@ Do not attempt all of these features during the initial sprint.
 - [configs/day6.json](configs/day6.json) freezes the selected model, Tesseract settings and weights, classical preset, tiling, routing, and evaluation protocol. The held-out split remains reserved.
 - **Day 7 handoff.** Expose the shared pipeline through the FastAPI processing endpoint and verify upload limits, format checks, cleanup, and structured JSON on both adaptive routes.
 
+### Day 7 implementation record
+
+- [filetract/api.py](filetract/api.py) exposes `GET /health`, multipart `POST /api/v1/process`, and interactive docs. Startup verifies and preloads the selected checkpoint. The typed response includes source geometry, OCR candidates, route, review flags, timing, and model and OCR versions.
+- One single-frame PNG or JPEG is accepted up to 5 MiB and 4,000,000 decoded pixels. The total request is limited to 5 MiB plus 64 KiB of multipart overhead, including streamed requests. Format validation checks the actual image contents. Multipart streams close on success, validation rejection, upload abort, and OCR error. Document text is excluded from logs.
+- Real localhost Uvicorn uploads returned HTTP 200 for JPEG bypass and PNG re-OCR. The re-OCR response retained both candidates and flagged the disagreement. Responses are in `artifacts/day7/`, and [README.md](README.md#day-7-local-api) documents API startup, limits, errors, and the request schema.
+- **Day 8 handoff.** Run all four modes on the held-out pages with the Day 6 configuration, save per-page results and aggregate timing and OCR metrics, and inspect measured failure cases.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2143,7 +2150,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 6 implementation records. The next implementation milestone is the Day 7 processing API. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 7 implementation records. The next implementation milestone is Day 8 held-out evaluation. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

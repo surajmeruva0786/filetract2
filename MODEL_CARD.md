@@ -88,6 +88,10 @@ records the checkpoint fingerprint and inference settings. On the
 validation cohort, the adaptive policy ran restoration on eight pages
 and kept both OCR candidates on each of them.
 
+Day 7 preloads the same checkpoint once per FastAPI worker on startup.
+The API uses the shared four-mode pipeline and reports the checkpoint
+fingerprint when restoration runs.
+
 ## Full-page inference
 
 The CPU runner uses 128 × 128 tiles with 32-pixel overlaps and a batch of
