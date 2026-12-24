@@ -89,3 +89,47 @@ families.
 The reports, timings, and metadata are in `artifacts/day5/summary.json`
 and the per-arm JSON files. The `examples/` subdirectory contains three
 image comparisons and their reference, direct, and restored transcripts.
+
+## Day 6 adaptive routing
+
+The tuning replay used the paired direct and epoch-10 OCR outputs from all
+30 validation invoices. It crossed 12 thresholds (60, 65, 70, 75, 80, 85,
+90, 92, 94, 96, 98, and 100) with gains of 1, 3, 5, or 8 confidence points
+and minimum length ratios of 0.70, 0.80, or 0.90. I capped eligible
+policies at 70% of validation pages routed to restoration to preserve
+bypass. The ranking uses fewer character edits, fewer word edits, fewer
+restorations, larger minimum confidence gain, larger minimum length ratio,
+and lower threshold in that order.
+
+The selected policy routes empty OCR, missing confidence, or confidence
+below 80 to restoration. For two nonempty transcripts that differ after
+whitespace normalization, it accepts the restored text if confidence
+rises by at least eight points and the shorter transcript has at least
+90% of the longer one's character length. It flags the disagreement
+whichever candidate wins. It flags a successful rescue of empty direct
+OCR and retains both candidates. Confidence is a Tesseract score.
+
+The live run reproduced the replay's adaptive selections and scores. All
+four modes ran successfully with the same OCR settings and the CPU model
+preloaded. Mode order rotated by page.
+
+| Mode | CER | WER | Median CPU | P95 CPU | Restored | Empty OCR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 57.87% | 67.55% | 254 ms | 304 ms | 0/30 | 7 |
+| Classical | 47.49% | 74.30% | 290 ms | 324 ms | 0/30 | 0 |
+| Always restore | 18.80% | 36.79% | 1,051 ms | 1,162 ms | 30/30 | 0 |
+| Adaptive | 39.55% | 55.26% | 272 ms | 1,239 ms | 8/30 | 0 |
+
+Adaptive bypassed 22 pages and flagged eight for review. Seven were
+rescues of empty direct OCR and one was a disagreement between two
+nonempty transcripts. The adaptive tail includes both direct OCR and
+restored OCR. Always restore yielded the lowest error on this cohort.
+A threshold of 94 with the best observed guards at that threshold reached
+38.25% CER in replay and routed 24 of 30 pages. It exceeded the routing budget.
+The validation results cover two synthetic layout families.
+
+The tuning grid and live per-page scores are in `artifacts/day6/tuning.json`
+and `artifacts/day6/validation.json`. The
+[frozen configuration](configs/day6.json) records the model and OCR weight
+fingerprints, preprocessing, tiling, confidence policy, and scoring protocol
+for the held-out benchmark.

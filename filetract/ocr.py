@@ -10,6 +10,9 @@ from PIL import Image
 from tesserocr import OEM, PSM, RIL, PyTessBaseAPI, iterate_level, tesseract_version
 
 
+OCR_SETTINGS = {"language": "eng", "oem": "LSTM_ONLY", "psm": "AUTO"}
+
+
 def recognize(
     image_path: Path,
     tessdata: Path,
@@ -22,9 +25,9 @@ def recognize(
             width, height = image.size
             with PyTessBaseAPI(
                 path=str(tessdata.resolve()),
-                lang="eng",
-                oem=OEM.LSTM_ONLY,
-                psm=PSM.AUTO,
+                lang=OCR_SETTINGS["language"],
+                oem=getattr(OEM, OCR_SETTINGS["oem"]),
+                psm=getattr(PSM, OCR_SETTINGS["psm"]),
             ) as engine:
                 engine.SetImage(image)
                 result_text = engine.GetUTF8Text().strip()
@@ -50,7 +53,7 @@ def recognize(
         "width": width,
         "height": height,
         "engine": tesseract_version().splitlines()[0],
-        "language": "eng",
+        "language": OCR_SETTINGS["language"],
         "elapsed_ms": (perf_counter() - start) * 1000,
     }
 

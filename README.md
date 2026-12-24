@@ -111,6 +111,28 @@ The [benchmark report](BENCHMARKS.md#day-5-checkpoint-validation) records the
 selection rule, accuracy, latency, and representative OCR changes. The runner
 writes per-page outputs and the CPU-verified `selected.pt` under `artifacts/day5/`.
 
+## Day 6 integrated pipeline
+
+Run all four modes on one validation invoice and write their results as JSON.
+
+```powershell
+.venv\Scripts\python.exe -m filetract.pipeline artifacts/day2/validation/ledger-0006/ledger-0006-v1.png --mode all
+```
+
+Use `--mode direct`, `classical`, `always-restore`, or `adaptive` for a
+single result. The output contains the chosen text, word and page boxes in
+source pixels, OCR candidates, route, review flags, elapsed time, and model
+checksum when restoration ran. The default configuration is
+[`configs/day6.json`](configs/day6.json).
+
+```powershell
+.venv\Scripts\python.exe -m scripts.day6_tune
+.venv\Scripts\python.exe -m scripts.day6_validate
+```
+
+The [Day 6 report](BENCHMARKS.md#day-6-adaptive-routing) records the policy
+search, live validation results, and accuracy and latency trade-off.
+
 ## Dependencies and release questions
 
 | Component | License or sample provenance |

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "ocr": {
+    "engine": "tesseract 5.5.4",
+    "language": "eng",
+    "oem": "LSTM_ONLY",
+    "psm": "AUTO",
+    "tessdata": "../.tessdata",
+    "english_model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+  },
+  "model": {
+    "epoch": 10,
+    "checkpoint": "../artifacts/day5/selected.pt",
+    "sha256": "9b755243541a6c6a4393d6d199217e24604f190c1a47b96a357a122d3cdf5fc3"
+  },
+  "classical_preset": "grayscale / median 3 / Gaussian background sigma 15 / divide / Otsu",
+  "opencv_version": "5.1.0",
+  "cpu_threads": 4,
+  "opencv_threads": 1,
+  "tiling": {
+    "tile_size": 128,
+    "overlap": 32,
+    "batch_size": 4
+  },
+  "adaptive": {
+    "threshold": 80,
+    "min_confidence_gain": 8,
+    "min_length_ratio": 0.9
+  },
+  "evaluation": {
+    "validation_manifest_sha256": "418b01c379df6e29b249a58cb92493f1d47434cee99548f1e3efd57087c790e4",
+    "aggregation": "sum of edits / sum of reference lengths",
+    "normalization": "collapse whitespace, preserve case and punctuation",
+    "failure_accounting": "score failed OCR as an empty hypothesis and record the error",
+    "latency": "CPU wall time including decode, preprocessing or restoration, and OCR, with the model preloaded",
+    "p95_method": "inclusive"
+  }
+}

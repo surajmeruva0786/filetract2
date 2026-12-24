@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 5 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, direct and classical OCR baselines, and a selected CPU-verified restoration checkpoint. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 6 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, and a validated four-mode OCR pipeline. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1691,6 +1691,13 @@ Do not attempt all of these features during the initial sprint.
 - The selected model reduced character edits on 24 pages and increased them on six compared with direct OCR. [BENCHMARKS.md](BENCHMARKS.md) records all epoch scores, recovered text, and concrete recognition regressions.
 - **Day 6 handoff.** Integrate the selected checkpoint into the four pipeline modes. Use the validation cohort to tune restoration routing and candidate selection, then freeze the configuration before opening the test set.
 
+### Day 6 implementation record
+
+- [filetract/pipeline.py](filetract/pipeline.py) integrates direct, classical, always-restore, and adaptive OCR. It keeps the direct and restored candidates on adaptive re-OCR, exposes their source-coordinate geometry, and flags disagreements and empty-result rescues for review.
+- Validation tuning selected a confidence threshold of 80, a minimum gain of eight confidence points, and a shorter-to-longer normalized text-length ratio of at least 0.90. The policy was chosen by CER within a 70% restoration budget. Live adaptive validation routed 8 of 30 invoices to restoration and measured 39.55% CER, 55.26% WER, and median/P95 CPU latency of 272/1,239 ms. See [BENCHMARKS.md](BENCHMARKS.md#day-6-adaptive-routing) for all four arms.
+- [configs/day6.json](configs/day6.json) freezes the selected model, Tesseract settings and weights, classical preset, tiling, routing, and evaluation protocol. The held-out split remains reserved.
+- **Day 7 handoff.** Expose the shared pipeline through the FastAPI processing endpoint and verify upload limits, format checks, cleanup, and structured JSON on both adaptive routes.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2136,7 +2143,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 5 implementation records. The next implementation milestone is Day 6 pipeline integration and adaptive routing. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 6 implementation records. The next implementation milestone is the Day 7 processing API. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

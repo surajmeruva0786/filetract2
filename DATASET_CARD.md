@@ -83,3 +83,7 @@ and ground truth matched their Day 2 counterparts byte for byte.
 Day 5 used all 30 pages in the original Day 2 validation manifest to score
 the trained checkpoints. The test split remains reserved for the frozen
 benchmark. See the [checkpoint validation results](BENCHMARKS.md#day-5-checkpoint-validation).
+
+Day 6 reused those same 30 validation pages for routing and candidate
+selection. The held-out evaluation follows the frozen configuration.
+See the [adaptive routing results](BENCHMARKS.md#day-6-adaptive-routing).

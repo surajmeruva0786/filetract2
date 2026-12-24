@@ -82,6 +82,12 @@ compared with direct OCR. Preserve source images and retain the direct OCR
 candidate when integrating confidence-based routing. See the
 [benchmark report](BENCHMARKS.md#day-5-checkpoint-validation) for examples.
 
+Day 6 uses these weights in always-restore mode and on pages routed to
+restoration by adaptive mode. The [frozen configuration](configs/day6.json)
+records the checkpoint fingerprint and inference settings. On the
+validation cohort, the adaptive policy ran restoration on eight pages
+and kept both OCR candidates on each of them.
+
 ## Full-page inference
 
 The CPU runner uses 128 × 128 tiles with 32-pixel overlaps and a batch of
