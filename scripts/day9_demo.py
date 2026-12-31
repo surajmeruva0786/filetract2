@@ -9,7 +9,7 @@ import httpx2
 from PIL import Image
 
 
-def run(base_url: str, dataset: Path, output: Path) -> None:
+def run(base_url: str, dataset: Path, output: Path, *, save_inputs: bool = False) -> None:
     validation = dataset / "validation"
     with Image.open(validation / "ledger-0002/ledger-0002-v1.png") as source:
         jpeg = BytesIO()
@@ -45,6 +45,8 @@ def run(base_url: str, dataset: Path, output: Path) -> None:
                 raise RuntimeError("Restored result is missing the review flag or model version")
             path = output / f"adaptive-{route}.json"
             path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+            if save_inputs:
+                (output / f"adaptive-{route}{Path(upload[0]).suffix}").write_bytes(upload[1])
             print(f"HTTP {response.status_code}: {image_format} {route}, {len(candidates)} candidate(s)")
 
 
@@ -53,5 +55,6 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--dataset", type=Path, default=Path("artifacts/day2"))
     parser.add_argument("--output", type=Path, default=Path("artifacts/day9/demo"))
+    parser.add_argument("--save-inputs", action="store_true")
     args = parser.parse_args()
-    run(args.url, args.dataset, args.output)
+    run(args.url, args.dataset, args.output, save_inputs=args.save_inputs)

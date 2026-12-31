@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 9 are complete. The local v0.1 release candidate passed a fresh Windows CPU install, held-out benchmark reproduction, and HTTP demo. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 10 are complete. The verified FileTract v0.1.0 bundle is available for local use. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1719,6 +1719,12 @@ Do not attempt all of these features during the initial sprint.
 - The [README](README.md#clean-windows-cpu-setup) now specifies the checkpoint path, checksum checks, dataset generation, and reproduction commands in one setup sequence.
 - **Day 10 handoff.** Repeat smoke checks and assemble the runnable local release package with the checkpoint and checksum, sample input and output, test evidence, and benchmark artifacts. Publication clearance remains open.
 
+### Day 10 implementation record
+
+- The local release archive is `artifacts/day10/filetract-v0.1.zip`. It includes source, setup instructions, the CPU-verifiable epoch-10 checkpoint, English OCR weights, their SHA-256 checksums, the synthetic dataset, and benchmark and test evidence.
+- The staged bundle passed dependency, CPU convolution, and OCR smoke checks on Windows. All 26 tests passed. Real localhost uploads returned HTTP 200 for JPEG bypass, PNG re-OCR with disagreement, and a blank page with an empty OCR review flag.
+- Packaged demo inputs and JSON responses are under `artifacts/day10/demo/` inside the bundle. [RELEASE_NOTES.md](RELEASE_NOTES.md) records the contents, commands, measured scope, and known limitations. Public distribution remains subject to disclosure and licensing clearance.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -1737,11 +1743,11 @@ Do not attempt all of these features during the initial sprint.
 
 ### Day 10 acceptance checklist
 
-- [ ] A clean environment can follow the README to install, load the actual trained checkpoint on CPU, and submit a demo image.
-- [ ] All four modes return expected outputs. Adaptive mode demonstrates a bypass case and a re-OCR case. Disagreement and empty-result behavior are visible in output.
-- [ ] Essential tests cover split integrity, metric calculations, CPU checkpoint loading, tile shape, routing, and API success and input rejection.
-- [ ] The held-out manifest, configuration, raw output and benchmark report make the reported numbers reproducible. The report states where restoration hurts OCR and identifies remaining evidence gaps.
-- [ ] The release package includes example input and output, model and data notes, and setup and benchmark commands. Any missed P0 gate is explicitly recorded in the release status.
+- [x] A clean environment can follow the README to install, load the actual trained checkpoint on CPU, and submit a demo image.
+- [x] All four modes return expected outputs. Adaptive mode demonstrates a bypass case and a re-OCR case. Disagreement and empty-result behavior are visible in output.
+- [x] Essential tests cover split integrity, metric calculations, CPU checkpoint loading, tile shape, routing, and API success and input rejection.
+- [x] The held-out manifest, configuration, raw output and benchmark report make the reported numbers reproducible. The report states where restoration hurts OCR and identifies remaining evidence gaps.
+- [x] The release package includes example input and output, model and data notes, and setup and benchmark commands. Any missed P0 gate is explicitly recorded in the release status.
 
 ---
 
@@ -2164,7 +2170,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 9 implementation records. The next milestone is Day 10 release packaging and final verification. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and all ten implementation records. The local v0.1.0 release is complete. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

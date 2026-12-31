@@ -98,6 +98,10 @@ CPU-only PyTorch build. The API demo and all held-out OCR outputs matched
 the expected routing and accuracy results. The selected weights are a local
 release asset required by the frozen configuration.
 
+The v0.1.0 local bundle includes the exact selected checkpoint and English
+OCR weights. Check both against `SHA256SUMS.txt` at the bundle root.
+[Release notes](RELEASE_NOTES.md)
+
 Day 7 preloads the same checkpoint once per FastAPI worker on startup.
 The API uses the shared four-mode pipeline and reports the checkpoint
 fingerprint when restoration runs.

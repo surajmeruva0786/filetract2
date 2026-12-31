@@ -196,3 +196,10 @@ The fresh environment and original benchmark used different PyTorch builds.
 These timings describe individual runs and do not isolate the effect of the
 build. The rerun report is `artifacts/day9/test.json`, and installed package
 versions are in `artifacts/day9/packages.txt`.
+
+## Day 10 packaged verification
+
+The staged v0.1.0 bundle reproduced all 120 Day 8 OCR transcripts, edit
+counts, and routing decisions using the bundled dataset and frozen weights
+in the Day 9 CPU environment. The final run is stored inside the bundle
+at `artifacts/day10/test.json`.

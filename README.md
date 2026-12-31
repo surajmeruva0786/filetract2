@@ -9,16 +9,18 @@ for the sprint status.
 ## Clean Windows CPU setup
 
 From the repository root, use 64-bit Python 3.11 and PowerShell. The exact
-benchmarked model is a release asset. Place the supplied `selected.pt` at
-`artifacts/day5/selected.pt` before running the pipeline. A source-only
-checkout needs that file from the local release package or the project owner.
+benchmarked model is bundled in the local v0.1 package at
+`artifacts/day5/selected.pt`. For a source-only checkout, place the supplied
+checkpoint there before running the pipeline. See the [release notes](RELEASE_NOTES.md).
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-api.txt
 .venv\Scripts\python.exe -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-New-Item -ItemType Directory -Force .tessdata | Out-Null
-Invoke-WebRequest https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata -OutFile .tessdata/eng.traineddata
+if (-not (Test-Path .tessdata/eng.traineddata)) {
+    New-Item -ItemType Directory -Force .tessdata | Out-Null
+    Invoke-WebRequest https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata -OutFile .tessdata/eng.traineddata
+}
 Get-FileHash -Algorithm SHA256 .tessdata/eng.traineddata,artifacts/day5/selected.pt
 .venv\Scripts\python.exe -m pip check
 ```
@@ -28,7 +30,9 @@ before using the assets. Generate the synthetic dataset before running the
 full suite and held-out benchmark.
 
 ```powershell
-.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
+if (-not (Test-Path artifacts/day2/dataset.json)) {
+    .venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
+}
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 .venv\Scripts\python.exe -m scripts.day8_benchmark
 ```

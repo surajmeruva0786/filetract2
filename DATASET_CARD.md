@@ -92,3 +92,7 @@ Day 8 evaluated all 30 held-out pages from the `receipt` and `supply`
 families with the frozen settings. Each severity contributed ten pages.
 The locally archived test manifest is `artifacts/day8/test_pages.jsonl`.
 [Held-out benchmark](BENCHMARKS.md#day-8-held-out-benchmark)
+
+The v0.1.0 bundle includes the Day 2 dataset and its split manifests.
+Use the included dataset for the API examples and held-out benchmark.
+The generator remains available to reproduce it with seed `1729`.
