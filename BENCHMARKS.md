@@ -177,3 +177,22 @@ Real scans and additional layouts remain to be evaluated. The full report,
 manifest copy, and case transcripts are in `artifacts/day8/test.json`,
 `artifacts/day8/test_pages.jsonl`, and `artifacts/day8/failure-cases.json`.
 Reproduce with `.venv\Scripts\python.exe -m scripts.day8_benchmark`.
+
+## Day 9 clean-environment reproduction
+
+A fresh Windows Python 3.11.9 environment with PyTorch 2.7.1+cpu and a
+regenerated dataset reproduced all 120 Day 8 transcripts, edit counts,
+routing decisions, and review flags. The configuration and test manifest
+fingerprints matched. The reproduction measured the following latency.
+
+| Mode | Median CPU | P95 CPU |
+| --- | ---: | ---: |
+| Direct | 240 ms | 292 ms |
+| Classical | 279 ms | 340 ms |
+| Always restore | 981 ms | 1,130 ms |
+| Adaptive | 266 ms | 1,261 ms |
+
+The fresh environment and original benchmark used different PyTorch builds.
+These timings describe individual runs and do not isolate the effect of the
+build. The rerun report is `artifacts/day9/test.json`, and installed package
+versions are in `artifacts/day9/packages.txt`.

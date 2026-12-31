@@ -6,6 +6,45 @@ validation OCR baselines, and CPU tiled restoration using a selected U-Net check
 [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
 for the sprint status.
 
+## Clean Windows CPU setup
+
+From the repository root, use 64-bit Python 3.11 and PowerShell. The exact
+benchmarked model is a release asset. Place the supplied `selected.pt` at
+`artifacts/day5/selected.pt` before running the pipeline. A source-only
+checkout needs that file from the local release package or the project owner.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-api.txt
+.venv\Scripts\python.exe -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+New-Item -ItemType Directory -Force .tessdata | Out-Null
+Invoke-WebRequest https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata -OutFile .tessdata/eng.traineddata
+Get-FileHash -Algorithm SHA256 .tessdata/eng.traineddata,artifacts/day5/selected.pt
+.venv\Scripts\python.exe -m pip check
+```
+
+Compare both hashes with `configs/day6.json`. The pipeline verifies them
+before using the assets. Generate the synthetic dataset before running the
+full suite and held-out benchmark.
+
+```powershell
+.venv\Scripts\python.exe -m ml.synthetic --seed 1729 --output artifacts/day2
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+.venv\Scripts\python.exe -m scripts.day8_benchmark
+```
+
+Start the service with the [local API command](#day-7-local-api). From a
+second terminal at the repository root, run the HTTP demo to verify both
+adaptive routes and save their JSON responses.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.day9_demo
+```
+
+The Day 9 rehearsal passed all 26 tests, reproduced the held-out OCR scores,
+and returned HTTP 200 on both adaptive routes. Evidence is under
+`artifacts/day9/`. [Benchmark reproduction](BENCHMARKS.md#day-9-clean-environment-reproduction)
+
 ## Day 1 setup on Windows
 
 Run these commands from the repository root with 64-bit Python 3.11 and PowerShell.

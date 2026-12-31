@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 8 are complete. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, a four-mode OCR pipeline, a local FastAPI upload API, and held-out benchmark results. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 9 are complete. The local v0.1 release candidate passed a fresh Windows CPU install, held-out benchmark reproduction, and HTTP demo. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1711,6 +1711,14 @@ Do not attempt all of these features during the initial sprint.
 - The adaptive route recovered nine empty transcripts. Inspection also found amount recognition errors after restoration and a bypass where confident but incomplete direct OCR missed most of a page. All scores and examples are in [BENCHMARKS.md](BENCHMARKS.md#day-8-held-out-benchmark) and the local `artifacts/day8/` reports.
 - **Day 9 handoff.** Rehearse setup in a fresh environment, run tests, reproduce the benchmark, and exercise the API demo. Fix release blockers and document relevant limitations.
 
+### Day 9 implementation record
+
+- Rehearsed setup in an isolated source copy with Windows Python 3.11.9, a fresh virtual environment, PyTorch 2.7.1+cpu, freshly downloaded English OCR weights, and the selected checkpoint supplied as a release asset. The regenerated test manifest and both weight checksums matched the recorded values.
+- All 26 tests passed with no skips. The four-mode CPU benchmark reproduced all 120 Day 8 transcripts, edit counts, and routing decisions. The benchmark report records the new timing measurements.
+- The localhost Uvicorn demo returned HTTP 200 for JPEG bypass and PNG re-OCR. The response retained both candidates and flagged disagreement on the re-OCR example. Evidence is under `artifacts/day9/`.
+- The [README](README.md#clean-windows-cpu-setup) now specifies the checkpoint path, checksum checks, dataset generation, and reproduction commands in one setup sequence.
+- **Day 10 handoff.** Repeat smoke checks and assemble the runnable local release package with the checkpoint and checksum, sample input and output, test evidence, and benchmark artifacts. Publication clearance remains open.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2156,7 +2164,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 8 implementation records. The next milestone is Day 9 release rehearsal. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 9 implementation records. The next milestone is Day 10 release packaging and final verification. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

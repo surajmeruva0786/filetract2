@@ -93,6 +93,11 @@ On the Day 8 held-out invoices, always restoring reached 13.66% CER and
 9 of 30 pages. Always restoring increased character edits on five pages
 relative to direct OCR. [Held-out benchmark and examples](BENCHMARKS.md#day-8-held-out-benchmark)
 
+Day 9 verified the same checkpoint in a fresh Windows environment with the
+CPU-only PyTorch build. The API demo and all held-out OCR outputs matched
+the expected routing and accuracy results. The selected weights are a local
+release asset required by the frozen configuration.
+
 Day 7 preloads the same checkpoint once per FastAPI worker on startup.
 The API uses the shared four-mode pipeline and reports the checkpoint
 fingerprint when restoration runs.
