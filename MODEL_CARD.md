@@ -24,9 +24,9 @@ was 33.9 MiB allocated and 40 MiB reserved. These figures describe the
 smoke run and exclude driver and non-PyTorch memory. Data loading, validation,
 and checkpoint I/O are outside the step timing.
 
-The checkpoints were deliberately overfit to two patches. They establish
-trainability and reload behavior. Restoration quality on unseen invoices
-and OCR impact remain to be evaluated.
+The smoke checkpoints were deliberately overfit to two patches to verify
+trainability and reload behavior. Day 8 measures OCR impact using the selected
+checkpoint from the full Day 4 training run.
 
 ## Reproduce
 
@@ -87,6 +87,11 @@ restoration by adaptive mode. The [frozen configuration](configs/day6.json)
 records the checkpoint fingerprint and inference settings. On the
 validation cohort, the adaptive policy ran restoration on eight pages
 and kept both OCR candidates on each of them.
+
+On the Day 8 held-out invoices, always restoring reached 13.66% CER and
+24.47% WER. Adaptive reached 29.50% CER and 40.27% WER while restoring
+9 of 30 pages. Always restoring increased character edits on five pages
+relative to direct OCR. [Held-out benchmark and examples](BENCHMARKS.md#day-8-held-out-benchmark)
 
 Day 7 preloads the same checkpoint once per FastAPI worker on startup.
 The API uses the shared four-mode pipeline and reports the checkpoint

@@ -87,3 +87,8 @@ benchmark. See the [checkpoint validation results](BENCHMARKS.md#day-5-checkpoin
 Day 6 reused those same 30 validation pages for routing and candidate
 selection. The held-out evaluation follows the frozen configuration.
 See the [adaptive routing results](BENCHMARKS.md#day-6-adaptive-routing).
+
+Day 8 evaluated all 30 held-out pages from the `receipt` and `supply`
+families with the frozen settings. Each severity contributed ten pages.
+The locally archived test manifest is `artifacts/day8/test_pages.jsonl`.
+[Held-out benchmark](BENCHMARKS.md#day-8-held-out-benchmark)

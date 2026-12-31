@@ -133,3 +133,47 @@ and `artifacts/day6/validation.json`. The
 [frozen configuration](configs/day6.json) records the model and OCR weight
 fingerprints, preprocessing, tiling, confidence policy, and scoring protocol
 for the held-out benchmark.
+
+## Day 8 held-out benchmark
+
+All four modes ran on the same 30 synthetic invoices from the held-out
+`receipt` and `supply` families, with ten pages at each degradation severity.
+The run used the frozen Day 6 configuration and the epoch-10 checkpoint on
+the Intel Xeon W-2133 with four PyTorch threads and one OpenCV thread. The CPU
+model was preloaded and mode order rotated by page. Latency measures pipeline
+time from decoding through OCR, including both passes on adaptive re-OCR.
+CER and WER use summed edit counts over summed reference lengths. The
+reference contains 7,166 characters and 1,095 words after whitespace collapse.
+
+| Mode | CER | WER | Median CPU | P95 CPU | Neural restoration | Empty OCR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 53.29% | 59.09% | 252 ms | 292 ms | 0% (0/30) | 9 |
+| Classical | 30.77% | 56.53% | 281 ms | 397 ms | 0% (0/30) | 0 |
+| Always restore | 13.66% | 24.47% | 1,084 ms | 1,479 ms | 100% (30/30) | 0 |
+| Adaptive | 29.50% | 40.27% | 269 ms | 1,294 ms | 30% (9/30) | 0 |
+
+All 120 evaluations completed without execution errors. Always restore
+achieved the lowest CER and WER. Its character edit count fell on 24 pages
+relative to direct OCR, tied on one, and rose on five. Adaptive bypassed
+21 pages. Its nine restorations were all rescues of empty direct OCR and
+all nine were flagged for review. The adaptive median was close to direct
+OCR, while its P95 includes a second OCR pass on routed pages.
+
+### Failure inspection
+
+- On `receipt-0003-v1`, direct OCR was empty. Adaptive recovered the invoice
+  number and total and reduced character edits from 229 to 25. It still
+  misread the line amount `157.50` as `167.50`.
+- On `receipt-0008-v1`, always restoring raised character edits from 57
+  to 98. The restored OCR read `151.25` as `181.25` and split the table
+  text into more blocks. Adaptive bypassed restoration and kept the direct result.
+- On `supply-0015-v1`, direct OCR returned part of the amounts column and
+  the total. Adaptive bypassed the page and kept 220 character edits.
+  Always restoring recovered most of the page and cut that count to 19.
+  This case shows how word confidence can miss incomplete coverage.
+
+These results cover simulated degradation and two test layout families.
+Real scans and additional layouts remain to be evaluated. The full report,
+manifest copy, and case transcripts are in `artifacts/day8/test.json`,
+`artifacts/day8/test_pages.jsonl`, and `artifacts/day8/failure-cases.json`.
+Reproduce with `.venv\Scripts\python.exe -m scripts.day8_benchmark`.

@@ -14,7 +14,7 @@
 
 **Organization:** Orbis Systems
 
-**Current status:** Days 1 through 7 are implemented. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, a validated four-mode OCR pipeline, and a local FastAPI upload API. The prior research prototype was unavailable for the audit. The patent application remains pending.
+**Current status:** Days 1 through 8 are complete. The v0.1 checkout has a reproducible synthetic invoice dataset, a selected restoration checkpoint, a four-mode OCR pipeline, a local FastAPI upload API, and held-out benchmark results. The prior research prototype was unavailable for the audit. The patent application remains pending.
 
 ---
 
@@ -1705,6 +1705,12 @@ Do not attempt all of these features during the initial sprint.
 - Real localhost Uvicorn uploads returned HTTP 200 for JPEG bypass and PNG re-OCR. The re-OCR response retained both candidates and flagged the disagreement. Responses are in `artifacts/day7/`, and [README.md](README.md#day-7-local-api) documents API startup, limits, errors, and the request schema.
 - **Day 8 handoff.** Run all four modes on the held-out pages with the Day 6 configuration, save per-page results and aggregate timing and OCR metrics, and inspect measured failure cases.
 
+### Day 8 implementation record
+
+- All four modes completed the 30-page held-out set using the frozen Day 6 configuration. Always restore achieved the lowest CER and WER at 13.66% and 24.47%. Adaptive reached 29.50% CER and 40.27% WER while restoring 9 of 30 pages, with 269 ms median and 1,294 ms P95 CPU latency.
+- The adaptive route recovered nine empty transcripts. Inspection also found amount recognition errors after restoration and a bypass where confident but incomplete direct OCR missed most of a page. All scores and examples are in [BENCHMARKS.md](BENCHMARKS.md#day-8-held-out-benchmark) and the local `artifacts/day8/` reports.
+- **Day 9 handoff.** Rehearse setup in a fresh environment, run tests, reproduce the benchmark, and exercise the API demo. Fix release blockers and document relevant limitations.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.
@@ -2150,7 +2156,7 @@ I want you to:
 17. Estimate the work involved.
 18. Distinguish mandatory requirements from stretch goals.
 
-Section 26 contains the ten-day plan and the completed Day 1 through Day 7 implementation records. The next implementation milestone is Day 8 held-out evaluation. Audit the original prototype if it becomes available.
+Section 26 contains the ten-day plan and the completed Day 1 through Day 8 implementation records. The next milestone is Day 9 release rehearsal. Audit the original prototype if it becomes available.
 
 Present the finalized plan to me for approval before beginning large-scale implementation.
 

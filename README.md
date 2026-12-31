@@ -179,6 +179,20 @@ documents or log their OCR text. The local responses for both adaptive routes
 are under `artifacts/day7/`. Run the suite with
 `.venv\Scripts\python.exe -m unittest discover -s tests -v`.
 
+## Day 8 held-out benchmark
+
+Run the four modes on the 30 test invoices using the frozen Day 6 settings.
+The benchmark uses the dataset from Day 2 and the selected weights from Day 5.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.day8_benchmark
+```
+
+The runner writes configuration metadata, aggregate metrics, reference and
+OCR text, edit counts, routing decisions, and per-page timings to
+`artifacts/day8/test.json`. The report describes the measured trade-offs
+and failure cases. [Day 8 held-out results](BENCHMARKS.md#day-8-held-out-benchmark)
+
 ## Dependencies and release questions
 
 | Component | License or sample provenance |
