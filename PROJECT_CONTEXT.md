@@ -1734,10 +1734,14 @@ Do not attempt all of these features during the initial sprint.
   total to the API response and workspace. Each field shows its source text
   and candidate, review flags, and a button to highlight its source box.
   The same-line extractor retains the selected OCR candidate and surfaces
-  alternate evidence for review. Real-scan field accuracy and coverage-aware
-  routing remain open v0.2 work.
+  alternate evidence for review.
 - All 31 tests passed. A localhost Edge walkthrough verified field values,
   evidence highlighting, JSON export, missing-field flags, and mobile layout.
+- The v0.2 real-scan pilot evaluated 11 FCC invoice scans. Exact matches were
+  1/9 for invoice number, 0/11 for date, and 0/5 for total. Review rates were
+  10/11, 11/11, and 11/11 respectively. The results identify two-row and
+  multi-column label matching and payable-total labels as the next extraction
+  priorities. [Field benchmark](BENCHMARKS.md#v02-field-extraction-on-real-fcc-invoices)
 
 ### Dataset, model and evaluation decisions
 

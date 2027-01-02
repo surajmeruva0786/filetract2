@@ -203,3 +203,56 @@ The staged v0.1.0 bundle reproduced all 120 Day 8 OCR transcripts, edit
 counts, and routing decisions using the bundled dataset and frozen weights
 in the Day 9 CPU environment. The final run is stored inside the bundle
 at `artifacts/day10/test.json`.
+
+## v0.2 field extraction on real FCC invoices
+
+We ran the v0.2 extractor in Adaptive mode with the frozen OCR configuration
+on real broadcast-advertising invoice page images from revision `3252a67`
+of [RealKIE-FCC-Verified](https://huggingface.co/datasets/amazon-agi/RealKIE-FCC-Verified).
+The comparison cohort includes all 13 single-page files that were invoices.
+The scan cohort includes two of those pages plus nine visually identifiable
+raster invoice pages from multi-page filings. We used a dominant embedded
+page-sized image and visual scan artifacts to identify those pages. The
+scan cohort is a convenience sample and overlaps the comparison cohort.
+
+We manually checked field references against the input page images. Invoice
+numbers use exact string comparison, dates use ISO format, and totals use
+numeric equality for the payable amount shown on the page. Unreadable or
+unavailable references are excluded from exact-match denominators. Missing
+predictions count as incorrect on labeled fields. Review rate uses all
+evaluated pages for each field. Larger images were downscaled with Lanczos
+to a 2,200-pixel longest edge.
+
+| Cohort | Field | Exact match | Review rate |
+| --- | --- | ---: | ---: |
+| Scanned pages (11) | Invoice number | 11.1% (1/9) | 90.9% (10/11) |
+| Scanned pages (11) | Invoice date | 0.0% (0/11) | 100% (11/11) |
+| Scanned pages (11) | Total | 0.0% (0/5) | 100% (11/11) |
+| Mixed single-page invoices (13) | Invoice number | 38.5% (5/13) | 69.2% (9/13) |
+| Mixed single-page invoices (13) | Invoice date | 0.0% (0/13) | 100% (13/13) |
+| Mixed single-page invoices (13) | Total | 0.0% (0/13) | 100% (13/13) |
+
+All evaluations completed. Adaptive ran re-OCR on four scanned pages and
+three comparison pages. The extractor returned no date or total in either
+cohort. Zero unflagged errors for those fields reflects zero returned values.
+Examples include an invoice whose number and date are printed below their
+labels in a two-row header, and scans with payable totals labeled
+`Net Total` or `Total This Invoice`. Those visible layouts and labels are
+outside the current matching rules.
+
+This is a baseline for a narrow class of invoices. The small label counts,
+many unusable scan-page references for the total, and overlapping cohorts
+limit generalization. The results support prioritizing two-row and
+multi-column label matching, short date formats, and payable-total labels
+before a fresh scan evaluation.
+
+```powershell
+.venv\Scripts\python.exe -m scripts.benchmark_invoice_fields artifacts/v02-fcc/scans.jsonl --output artifacts/v02-fcc/scans-results.json
+.venv\Scripts\python.exe -m scripts.benchmark_invoice_fields artifacts/v02-fcc/manifest.jsonl --output artifacts/v02-fcc/results.json
+```
+
+Local JSONL manifests use `id`, `image` (relative to the manifest), and
+`reference` with `invoice_number`, `invoice_date`, and `total`. Supply
+references as strings or null. The runner retains page-level evidence and the
+configuration and manifest fingerprints in local JSON. The repository contains
+aggregate results and benchmark code. [Dataset provenance](DATASET_CARD.md#v02-real-invoice-benchmark)

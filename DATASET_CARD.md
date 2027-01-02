@@ -96,3 +96,17 @@ The locally archived test manifest is `artifacts/day8/test_pages.jsonl`.
 The v0.1.0 bundle includes the Day 2 dataset and its split manifests.
 Use the included dataset for the API examples and held-out benchmark.
 The generator remains available to reproduce it with seed `1729`.
+
+## v0.2 real invoice benchmark
+
+The local research benchmark used [RealKIE-FCC-Verified](https://huggingface.co/datasets/amazon-agi/RealKIE-FCC-Verified),
+whose publisher lists CC BY-NC 4.0 and identifies the FCC source documents.
+The full pinned source revision is `3252a67a9c9da82e168eae518da8c860027c0a67`.
+The single-page comparison used rows 5, 6, 12, 14, 15, 36, 37, 40, 46, 51,
+55, 58 and 62. The scan cohort used rows 4, 5, 8, 17, 18, 22, 27, 31, 42,
+47 and 62. Each scored input was page zero in its source file. Rows 24 and 30
+were supporting reports and excluded from the single-page comparison.
+
+Input images, manually checked references, source PDFs, and per-invoice
+results remain in the ignored local `artifacts/v02-fcc/` directory.
+[Benchmark methods and results](BENCHMARKS.md#v02-field-extraction-on-real-fcc-invoices)

@@ -28,8 +28,8 @@ flags, and evidence with the OCR candidate, source text, and pixel box.
 The extractor uses same-line labels. It expects invoice IDs containing a
 digit, ISO or unambiguous numeric dates with four-digit years, and totals
 with two decimals.
-Check the original before relying on amounts. Field accuracy on real scans
-remains to be measured.
+Check the original before relying on amounts. The real FCC scan pilot found
+substantial gaps in field coverage. [v0.2 field benchmark](BENCHMARKS.md#v02-field-extraction-on-real-fcc-invoices)
 
 ## Clean Windows CPU setup
 
