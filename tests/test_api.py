@@ -217,6 +217,15 @@ class RealOcrApiTests(unittest.TestCase):
         self.assertFalse(result["restoration_applied"])
         self.assertIsNone(result["model_version"])
         self.assertIn("INV-LEDGER-0002", result["text"])
+        fields = result["invoice_fields"]
+        self.assertEqual(fields["invoice_number"]["value"], "INV-LEDGER-0002")
+        self.assertEqual(fields["invoice_date"]["value"], "2026-04-26")
+        self.assertEqual(fields["total"]["value"], "1201.75")
+        self.assertEqual(fields["total"]["currency"], "INR")
+        for field in fields.values():
+            self.assertEqual(field["evidence"][0]["candidate"], "direct")
+            left, top, right, bottom = field["evidence"][0]["box"]
+            self.assertTrue(0 <= left < right <= 960 and 0 <= top < bottom <= 840)
 
     def test_other_pipeline_modes_use_the_response_schema(self):
         source = self.validation / "ledger-0002/ledger-0002-v1.png"

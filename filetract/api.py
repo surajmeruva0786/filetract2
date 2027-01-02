@@ -16,6 +16,7 @@ from PIL import Image
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from filetract.fields import CandidateName, FieldName, InvoiceField, extract_invoice_fields
 from filetract.pipeline import DEFAULT_CONFIG, Mode, OcrPipeline
 
 
@@ -28,7 +29,6 @@ SAMPLE = WORKSPACE.parents[1] / "artifacts/day2/validation/ledger-0006/ledger-00
 logger = logging.getLogger(__name__)
 
 Box = tuple[int, int, int, int]
-CandidateName = Literal["direct", "classical", "restored"]
 Route = Literal["direct", "classical", "always-restore", "bypass", "re-ocr"]
 ImageFormat = Literal["PNG", "JPEG"]
 
@@ -68,6 +68,7 @@ class ProcessResponse(BaseModel):
     elapsed_ms: float
     ocr_version: str
     model_version: str | None
+    invoice_fields: dict[FieldName, InvoiceField]
 
 
 def rejection(status: int, code: str, message: str) -> HTTPException:
@@ -182,8 +183,11 @@ def create_app(
         image_format = validate_image(stream, max_image_pixels)
         try:
             result = request.app.state.pipeline.process(stream, mode)
+            fields = extract_invoice_fields(
+                result["candidates"], result["selected_candidate"], result["review_flags"],
+            )
             return ProcessResponse(document_id=uuid4().hex, page_count=1,
-                                   image_format=image_format, **result)
+                                   image_format=image_format, invoice_fields=fields, **result)
         except Exception as exc:
             logger.error("OCR processing failed (%s)", type(exc).__name__)
             raise rejection(500, "processing_failed", "OCR processing failed.") from None

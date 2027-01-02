@@ -12,6 +12,16 @@ const error = byId("error");
 const dropZone = byId("drop-zone");
 const maxBytes = 5 * 1024 * 1024;
 const labels = { direct: "Direct OCR", restored: "Restored OCR", classical: "Classical OCR" };
+const fieldLabels = { invoice_number: "Invoice number", invoice_date: "Invoice date", total: "Total" };
+const fieldReasons = {
+  missing: "Missing from the selected OCR candidate.",
+  ambiguous_date: "The date is ambiguous or invalid.",
+  multiple_values: "Multiple values or currencies were found.",
+  candidate_disagreement: "OCR candidates differ on this field.",
+  candidate_missing: "Only one OCR candidate found this field.",
+  low_confidence: "A source word had low OCR confidence.",
+  rescued_empty_direct: "Recovered from an empty direct OCR result.",
+};
 const reviewReasons = {
   ocr_disagreement: "Direct and restored OCR disagree. Check the original before using the text.",
   rescued_empty_direct: "Direct OCR returned no text. Verify the recovered text against the original.",
@@ -23,6 +33,7 @@ let file = null;
 let previewUrl = null;
 let result = null;
 let busy = false;
+let activeEvidence = null;
 
 function fail(message) {
   error.textContent = message;
@@ -39,12 +50,14 @@ function setBusy(value) {
 
 function resetResult() {
   result = null;
+  activeEvidence = null;
   byId("result").hidden = true;
   byId("result-empty").hidden = false;
   byId("download").hidden = true;
   byId("box-control").hidden = true;
   byId("result-meta").textContent = "Text and review details";
   byId("boxes").replaceChildren();
+  byId("invoice-fields").replaceChildren();
 }
 
 function chooseFile(chosen) {
@@ -77,6 +90,17 @@ function chooseExternalFile(chosen) {
   chooseFile(chosen);
 }
 
+function addBox(fragment, coordinates, candidate, highlight = false) {
+  const [left, top, right, bottom] = coordinates;
+  const box = document.createElement("span");
+  box.className = highlight ? "word-box field-box" : "word-box";
+  box.style.left = String(left / candidate.width * 100) + "%";
+  box.style.top = String(top / candidate.height * 100) + "%";
+  box.style.width = String((right - left) / candidate.width * 100) + "%";
+  box.style.height = String((bottom - top) / candidate.height * 100) + "%";
+  fragment.append(box);
+}
+
 function showCandidate() {
   const candidate = result.candidates[candidateSelect.value];
   byId("transcript").textContent = candidate.text || "No text detected.";
@@ -85,19 +109,69 @@ function showCandidate() {
   overlay.replaceChildren();
   const visible = candidate.words.length > 0;
   byId("box-control").hidden = !visible;
-  if (!visible || !byId("show-boxes").checked) return;
   const fragment = document.createDocumentFragment();
-  for (const word of candidate.words) {
-    const [left, top, right, bottom] = word.box;
-    const box = document.createElement("span");
-    box.className = "word-box";
-    box.style.left = `${left / candidate.width * 100}%`;
-    box.style.top = `${top / candidate.height * 100}%`;
-    box.style.width = `${(right - left) / candidate.width * 100}%`;
-    box.style.height = `${(bottom - top) / candidate.height * 100}%`;
-    fragment.append(box);
+  if (byId("show-boxes").checked) {
+    for (const word of candidate.words) addBox(fragment, word.box, candidate);
+  }
+  if (activeEvidence) {
+    addBox(fragment, activeEvidence.item.box, candidate, true);
   }
   overlay.append(fragment);
+}
+
+function clearEvidence() {
+  if (!activeEvidence) return;
+  activeEvidence.button.setAttribute("aria-pressed", "false");
+  activeEvidence = null;
+}
+
+function showFields(fields) {
+  const container = byId("invoice-fields");
+  container.replaceChildren();
+  for (const [name, label] of Object.entries(fieldLabels)) {
+    const field = fields[name];
+    const card = document.createElement("article");
+    card.className = "invoice-field";
+    const heading = document.createElement("span");
+    heading.className = "field-label";
+    heading.textContent = label;
+    const value = document.createElement("strong");
+    value.className = "field-value";
+    value.textContent = field.value === null
+      ? "Needs review"
+      : [field.currency, field.value].filter(Boolean).join(" ");
+    card.append(heading, value);
+    if (field.review_required) {
+      const review = document.createElement("p");
+      review.className = "field-review";
+      review.textContent = field.review_flags.map((flag) => fieldReasons[flag] || flag).join(" ");
+      card.append(review);
+    }
+    const sources = document.createElement("div");
+    sources.className = "field-sources";
+    for (const item of field.evidence) {
+      const button = document.createElement("button");
+      button.className = "secondary field-source";
+      button.type = "button";
+      button.textContent = labels[item.candidate] + " · " + item.text;
+      button.setAttribute("aria-label", "Highlight " + label + " evidence from " + button.textContent);
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        const wasActive = activeEvidence?.button === button;
+        clearEvidence();
+        if (!wasActive) {
+          activeEvidence = { button, item };
+          button.setAttribute("aria-pressed", "true");
+          candidateSelect.value = item.candidate;
+        }
+        showCandidate();
+        if (!wasActive) preview.scrollIntoView({ block: "nearest" });
+      });
+      sources.append(button);
+    }
+    if (field.evidence.length) card.append(sources);
+    container.append(card);
+  }
 }
 
 function showResult(data) {
@@ -115,6 +189,7 @@ function showResult(data) {
   byId("result-empty").hidden = true;
   byId("result").hidden = false;
   byId("download").hidden = false;
+  showFields(data.invoice_fields);
   showCandidate();
 }
 
@@ -176,7 +251,10 @@ byId("ocr-form").addEventListener("submit", async (event) => {
     setBusy(false);
   }
 });
-candidateSelect.addEventListener("change", showCandidate);
+candidateSelect.addEventListener("change", () => {
+  clearEvidence();
+  showCandidate();
+});
 byId("show-boxes").addEventListener("change", showCandidate);
 byId("copy").addEventListener("click", async () => {
   try {

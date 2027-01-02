@@ -16,6 +16,21 @@ over the source image, and copy the transcript or download the full JSON.
 The sample is available when the Day 2 synthetic data has been generated.
 The workspace is served by FastAPI and needs no separate frontend build.
 
+The **Invoice fields** panel shows the invoice number, invoice date, and
+total from the selected OCR candidate. Select an evidence button to switch
+to its OCR candidate and highlight the value on the source image. Review
+flags mark missing or ambiguous values, candidate differences, low OCR
+confidence, and recovery after empty direct OCR.
+
+The processing response and JSON download include `invoice_fields`.
+Each field carries a value or null, a currency when recognized, review
+flags, and evidence with the OCR candidate, source text, and pixel box.
+The extractor uses same-line labels. It expects invoice IDs containing a
+digit, ISO or unambiguous numeric dates with four-digit years, and totals
+with two decimals.
+Check the original before relying on amounts. Field accuracy on real scans
+remains to be measured.
+
 ## Clean Windows CPU setup
 
 From the repository root, use 64-bit Python 3.11 and PowerShell. The exact

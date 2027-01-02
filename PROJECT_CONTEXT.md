@@ -1730,8 +1730,14 @@ Do not attempt all of these features during the initial sprint.
 - The local FastAPI service now serves an invoice review workspace at `/`.
   It supports image preview, all four OCR modes, candidate selection,
   word-box overlays, review flags, transcript copying, and JSON export.
-- This workspace presents OCR results through the existing API. Labeled
-  invoice-field extraction and evaluation on real scans remain v0.2 work.
+- The v0.2 invoice-field increment adds invoice number, invoice date, and
+  total to the API response and workspace. Each field shows its source text
+  and candidate, review flags, and a button to highlight its source box.
+  The same-line extractor retains the selected OCR candidate and surfaces
+  alternate evidence for review. Real-scan field accuracy and coverage-aware
+  routing remain open v0.2 work.
+- All 31 tests passed. A localhost Edge walkthrough verified field values,
+  evidence highlighting, JSON export, missing-field flags, and mobile layout.
 
 ### Dataset, model and evaluation decisions
 
