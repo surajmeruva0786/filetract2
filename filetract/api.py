@@ -10,6 +10,8 @@ from uuid import uuid4
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -21,6 +23,8 @@ MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 4_000_000
 MULTIPART_OVERHEAD_BYTES = 64 * 1024
 PROCESS_PATH = "/api/v1/process"
+WORKSPACE = Path(__file__).with_name("workspace")
+SAMPLE = WORKSPACE.parents[1] / "artifacts/day2/validation/ledger-0006/ledger-0006-v1.png"
 logger = logging.getLogger(__name__)
 
 Box = tuple[int, int, int, int]
@@ -142,6 +146,18 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    app.mount("/workspace/assets", StaticFiles(directory=WORKSPACE), name="workspace-assets")
+
+    @app.get("/", include_in_schema=False)
+    def workspace() -> FileResponse:
+        return FileResponse(WORKSPACE / "index.html")
+
+    @app.get("/workspace/sample", include_in_schema=False)
+    def workspace_sample() -> FileResponse:
+        if not SAMPLE.is_file():
+            raise rejection(404, "sample_unavailable", "Generate the included synthetic dataset to use the sample.")
+        return FileResponse(SAMPLE, media_type="image/png")
 
     @app.post(
         PROCESS_PATH,

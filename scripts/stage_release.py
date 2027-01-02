@@ -39,7 +39,7 @@ def stage(destination: Path) -> None:
     if digest(ROOT / "artifacts/day8/test_pages.jsonl") != manifest_hash:
         raise ValueError("Archived test manifest does not match the dataset")
 
-    for pattern in ("*.md", "requirements-*.txt", "configs/*.json"):
+    for pattern in ("*.md", "requirements-*.txt", "configs/*.json", "filetract/workspace/*"):
         source_files.extend(ROOT.glob(pattern))
     for directory in ("filetract", "ml", "scripts", "tests"):
         source_files.extend((ROOT / directory).rglob("*.py"))

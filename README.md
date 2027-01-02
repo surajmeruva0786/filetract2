@@ -6,6 +6,16 @@ validation OCR baselines, and CPU tiled restoration using a selected U-Net check
 [project context](PROJECT_CONTEXT.md#26-ten-day-deadline-plan-for-filetract-v01)
 for the sprint status.
 
+## Browser workspace
+
+Start the [local API](#day-7-local-api) and open
+[the invoice workspace](http://127.0.0.1:8000/). Choose or drop a PNG or JPEG,
+or load the included synthetic invoice with **Use sample**. Run OCR in any
+of the four modes. Compare candidates after adaptive re-OCR, show word boxes
+over the source image, and copy the transcript or download the full JSON.
+The sample is available when the Day 2 synthetic data has been generated.
+The workspace is served by FastAPI and needs no separate frontend build.
+
 ## Clean Windows CPU setup
 
 From the repository root, use 64-bit Python 3.11 and PowerShell. The exact

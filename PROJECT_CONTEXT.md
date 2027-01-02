@@ -1725,6 +1725,14 @@ Do not attempt all of these features during the initial sprint.
 - The staged bundle passed dependency, CPU convolution, and OCR smoke checks on Windows. All 26 tests passed. Real localhost uploads returned HTTP 200 for JPEG bypass, PNG re-OCR with disagreement, and a blank page with an empty OCR review flag.
 - Packaged demo inputs and JSON responses are under `artifacts/day10/demo/` inside the bundle. [RELEASE_NOTES.md](RELEASE_NOTES.md) records the contents, commands, measured scope, and known limitations. Public distribution remains subject to disclosure and licensing clearance.
 
+### Post-v0.1 browser workspace
+
+- The local FastAPI service now serves an invoice review workspace at `/`.
+  It supports image preview, all four OCR modes, candidate selection,
+  word-box overlays, review flags, transcript copying, and JSON export.
+- This workspace presents OCR results through the existing API. Labeled
+  invoice-field extraction and evaluation on real scans remain v0.2 work.
+
 ### Dataset, model and evaluation decisions
 
 - Generate fictional English invoice-style pages with known text and explicit line order. Start with 12 distinct layout families, split 8/2/2 across training, validation and test before creating variants or patches. Aim for 30 independent source pages each for validation and test, with a sprint minimum of 20 each. Keep sibling variants grouped, log the seed and degradation parameters, and report the small number of layout families as a limitation.

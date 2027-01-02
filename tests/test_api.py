@@ -174,6 +174,16 @@ class RealOcrApiTests(unittest.TestCase):
         self.assertIn("multipart/form-data", route["requestBody"]["content"])
         self.assertIn("application/json", route["responses"]["200"]["content"])
 
+    def test_workspace_serves_frontend_and_synthetic_sample(self):
+        page = self.client.get("/")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Invoice workspace", page.text)
+        for filename in ("workspace.css", "workspace.js"):
+            self.assertEqual(self.client.get(f"/workspace/assets/{filename}").status_code, 200)
+        sample = self.client.get("/workspace/sample")
+        self.assertEqual(sample.headers["content-type"], "image/png")
+        self.assertEqual(sample.content, (self.validation / "ledger-0006/ledger-0006-v1.png").read_bytes())
+
     def test_png_adaptive_re_ocr_retains_candidates_and_source_geometry(self):
         source = self.validation / "ledger-0006/ledger-0006-v1.png"
         response = self.client.post(PROCESS_PATH, files={"file": (source.name, source.read_bytes())})

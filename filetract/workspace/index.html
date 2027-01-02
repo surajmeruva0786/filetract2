@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect invoice images and review FileTract OCR results.">
+  <title>Invoice workspace · FileTract</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/workspace/assets/workspace.css">
+  <script src="/workspace/assets/workspace.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">▤</span>FileTract</a>
+      <a class="docs" href="/docs">API docs <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">LOCAL OCR</p>
+      <h1 id="page-title">Invoice workspace</h1>
+      <p>Read scanned invoices, compare OCR candidates, and verify the text against the original.</p>
+    </section>
+    <form id="ocr-form" class="controls">
+      <div class="file-control">
+        <label for="invoice">Invoice image</label>
+        <div class="file-line">
+          <input id="invoice" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+          <button id="sample" class="link-button" type="button">Use sample</button>
+        </div>
+      </div>
+      <div class="mode-control">
+        <label for="mode">OCR mode</label>
+        <select id="mode">
+          <option value="adaptive">Adaptive</option>
+          <option value="direct">Direct OCR</option>
+          <option value="classical">Classical preprocessing</option>
+          <option value="always-restore">Always restore</option>
+        </select>
+      </div>
+      <button class="primary" id="process" type="submit" disabled>Run OCR <span aria-hidden="true">→</span></button>
+    </form>
+    <p id="status" role="status" class="status"></p>
+    <p id="error" role="alert" class="error" hidden></p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="source-title">
+        <header class="panel-head">
+          <div><h2 id="source-title">Original image</h2><p id="file-name">PNG or JPEG · up to 5 MiB</p></div>
+          <label id="box-control" class="check" hidden><input id="show-boxes" type="checkbox"> Word boxes</label>
+        </header>
+        <div class="image-area" id="drop-zone">
+          <div id="source-empty" class="empty">
+            <span aria-hidden="true">▧</span>
+            <p>Drop an invoice here</p>
+            <small>or choose a file above</small>
+          </div>
+          <div id="image-frame" class="image-frame" hidden>
+            <img id="preview" alt="Original uploaded invoice">
+            <div id="boxes" class="boxes" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="result-title">
+        <header class="panel-head">
+          <div><h2 id="result-title">OCR result</h2><p id="result-meta">Text and review details</p></div>
+          <button id="download" class="secondary" type="button" hidden>Download JSON</button>
+        </header>
+        <div class="result-area">
+          <div id="result-empty" class="empty">
+            <span aria-hidden="true">≡</span>
+            <p>No result yet</p>
+            <small>Run OCR to review the extracted text.</small>
+          </div>
+          <div id="result" hidden>
+            <div id="review" class="review" hidden></div>
+            <div class="candidate-line">
+              <label for="candidate">Candidate</label>
+              <select id="candidate"></select>
+              <button id="copy" class="secondary" type="button">Copy text</button>
+            </div>
+            <pre id="transcript" tabindex="0" aria-label="OCR transcript"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>FileTract <span>·</span> Local invoice review</footer>
+</body>
+</html>
